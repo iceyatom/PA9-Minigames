@@ -1,4 +1,4 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -126,7 +126,7 @@ public final class SurpriseDropsConfig {
 
 	public String toToml() {
 		StringBuilder sb = new StringBuilder();
-		sb.append("# PA9 Surprise Drops configuration.\n");
+		sb.append("# PA9 Minigames: Surprise Drops configuration.\n");
 		sb.append("# These are defaults for NEW worlds plus options that have no GUI control.\n");
 		sb.append("# Values changed in the in-game screen are stored per world and override these.\n");
 		sb.append("# Run /surprisedrops reload to apply edits without restarting.\n\n");

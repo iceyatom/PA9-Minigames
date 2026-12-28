@@ -1,4 +1,4 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;

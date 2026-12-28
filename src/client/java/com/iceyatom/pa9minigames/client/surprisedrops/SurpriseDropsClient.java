@@ -1,33 +1,28 @@
-package com.iceyatom.surprisedrops.client;
+package com.iceyatom.pa9minigames.client.surprisedrops;
 
-import com.iceyatom.surprisedrops.SurpriseDrops;
-import com.iceyatom.surprisedrops.SurpriseDropsConfig;
-import com.iceyatom.surprisedrops.network.SurpriseDropsPayloads;
+import com.iceyatom.pa9minigames.surprisedrops.SurpriseDrops;
+import com.iceyatom.pa9minigames.surprisedrops.SurpriseDropsConfig;
+import com.iceyatom.pa9minigames.surprisedrops.network.SurpriseDropsPayloads;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 /**
- * Client entrypoint: configuration screen access (FR-03, FR-06) and the client side of
+ * Client side of Surprise Drops: the settings keybind (FR-03) and the client side of
  * settings synchronisation (PKT-04). Contains no drop logic.
  */
-public class SurpriseDropsClient implements ClientModInitializer {
+public final class SurpriseDropsClient {
 	private static KeyMapping openConfigKey;
 
-	@Override
-	public void onInitializeClient() {
+	private SurpriseDropsClient() {
+	}
+
+	/** Called once by the client entrypoint, with the mod's section of the Controls screen. */
+	public static void init(KeyMapping.Category category) {
 		// FR-03: keybind, default unbound (configurable in surprisedrops.toml and the Controls screen).
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(SurpriseDrops.MOD_ID, "main"));
 		InputConstants.Key defaultKey = defaultKey(SurpriseDropsConfig.get().openConfigKeybind);
 		openConfigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.surprisedrops.open_config",
 				defaultKey.getType(), defaultKey.getValue(), category));
@@ -37,17 +32,6 @@ public class SurpriseDropsClient implements ClientModInitializer {
 				if (client.player != null && client.gui.screen() == null) {
 					client.gui.setScreen(new SurpriseDropsConfigScreen(null));
 				}
-			}
-		});
-
-		// FR-06(a): button on the vanilla pause menu. Uses Fabric's screen event instead of a
-		// PauseScreen mixin (NFR-12); the button is added after the vanilla widgets are laid out.
-		ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-			if (screen instanceof PauseScreen pause && pause.showsPauseMenu()) {
-				Screens.getWidgets(screen).add(Button.builder(Component.translatable("surprisedrops.button.pause"),
-								b -> client.gui.setScreen(new SurpriseDropsConfigScreen(screen)))
-						.bounds(4, scaledHeight - 24, 100, 20)
-						.build());
 			}
 		});
 

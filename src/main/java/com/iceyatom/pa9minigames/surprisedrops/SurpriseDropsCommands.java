@@ -1,15 +1,18 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -17,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -30,37 +34,36 @@ public final class SurpriseDropsCommands {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("surprisedrops")
-				.requires(SurpriseDropsCommands::allowed)
+				.requires(PermissionPredicates.custom(SurpriseDropsCommands::allowed, false))
 				.then(Commands.literal("enable").executes(ctx -> setEnabled(ctx, true)))
 				.then(Commands.literal("disable").executes(ctx -> setEnabled(ctx, false)))
 				.then(Commands.literal("shuffle")
 						.executes(ctx -> shuffle(ctx, null))
-						.then(Commands.argument("seed", StringArgumentType.greedyString())
-								.executes(ctx -> shuffle(ctx, StringArgumentType.getString(ctx, "seed")))))
+						.then(Commands.argument("seed", StringArgument.greedyString())
+								.executes(ctx -> shuffle(ctx, StringArgument.getString(ctx, "seed")))))
 				.then(Commands.literal("multiplier")
-						.then(Commands.argument("min", IntegerArgumentType.integer(SurpriseDropsHelper.MULTIPLIER_MIN_LIMIT, SurpriseDropsHelper.MULTIPLIER_MAX_LIMIT))
-								.then(Commands.argument("max", IntegerArgumentType.integer(SurpriseDropsHelper.MULTIPLIER_MIN_LIMIT, SurpriseDropsHelper.MULTIPLIER_MAX_LIMIT))
+						.then(Commands.argument("min", IntegerArgument.integer(SurpriseDropsHelper.MULTIPLIER_MIN_LIMIT, SurpriseDropsHelper.MULTIPLIER_MAX_LIMIT))
+								.then(Commands.argument("max", IntegerArgument.integer(SurpriseDropsHelper.MULTIPLIER_MIN_LIMIT, SurpriseDropsHelper.MULTIPLIER_MAX_LIMIT))
 										.executes(SurpriseDropsCommands::multiplier))))
 				.then(Commands.literal("survivalitems")
-						.then(Commands.argument("value", BoolArgumentType.bool())
+						.then(Commands.argument("value", BooleanArgument.bool())
 								.executes(SurpriseDropsCommands::survivalItems)))
 				.then(Commands.literal("reload").executes(SurpriseDropsCommands::reload))
 				.then(Commands.literal("lookup")
 						.then(Commands.argument("loot_table", IdentifierArgument.id())
-								.suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
-										ctx.getSource().getServer().reloadableRegistries().lookup()
+								.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggestResource(
+										server.reloadableRegistries().lookup()
 												.lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::identifier),
-										builder))
+										builder)))
 								.executes(SurpriseDropsCommands::lookup))));
 	}
 
 	/** Permission level 2 on a server; the singleplayer host may always use it (FR-02). */
-	private static boolean allowed(CommandSourceStack source) {
-		ServerPlayer player = source.getPlayer();
-		if (player != null) {
+	private static boolean allowed(PermissionContext context) {
+		if (context.get(PermissionContext.ENTITY) instanceof ServerPlayer player) {
 			return SurpriseDropsServer.canEdit(player);
 		}
-		return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+		return context.permissionLevel().isEqualOrHigherThan(PermissionLevel.GAMEMASTERS);
 	}
 
 	private static int setEnabled(CommandContext<CommandSourceStack> ctx, boolean enabled) {
@@ -80,8 +83,8 @@ public final class SurpriseDropsCommands {
 
 	private static int multiplier(CommandContext<CommandSourceStack> ctx) {
 		CommandSourceStack source = ctx.getSource();
-		int min = IntegerArgumentType.getInteger(ctx, "min");
-		int max = IntegerArgumentType.getInteger(ctx, "max");
+		int min = IntegerArgument.getInteger(ctx, "min");
+		int max = IntegerArgument.getInteger(ctx, "max");
 		if (!SurpriseDropsHelper.isValidRange(min, max)) {
 			source.sendFailure(Component.translatable("surprisedrops.command.invalid_range"));
 			return 0;
@@ -100,7 +103,7 @@ public final class SurpriseDropsCommands {
 	/** Changes which items can be chosen. Always reshuffles the seed (see {@link SurpriseDropsServer#setSurvivalItemsOnly}). */
 	private static int survivalItems(CommandContext<CommandSourceStack> ctx) {
 		CommandSourceStack source = ctx.getSource();
-		boolean value = BoolArgumentType.getBool(ctx, "value");
+		boolean value = BooleanArgument.getBool(ctx, "value");
 		MinecraftServer server = source.getServer();
 		if (WorldState.get(server).settings().survivalItemsOnly() == value) {
 			source.sendFailure(Component.translatable("surprisedrops.command.survival_unchanged",

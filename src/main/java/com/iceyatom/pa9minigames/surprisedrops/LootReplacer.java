@@ -1,6 +1,6 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
-import com.iceyatom.surprisedrops.mixin.LootContextAccessor;
+import com.iceyatom.pa9minigames.mixin.LootContextAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -164,7 +164,7 @@ public final class LootReplacer {
 		if (key.isEmpty()) {
 			return; // inline table with no ID: nothing to assign against (FR-13)
 		}
-		if (!((LootContextAccessor) context).surprisedrops$getVisitedElements().isEmpty()) {
+		if (!((LootContextAccessor) context).pa9minigames$getVisitedElements().isEmpty()) {
 			return; // nested table: the outer table's roll is replaced instead
 		}
 

@@ -1,8 +1,8 @@
-package com.iceyatom.surprisedrops.client;
+package com.iceyatom.pa9minigames.client.surprisedrops;
 
-import com.iceyatom.surprisedrops.DropCategory;
-import com.iceyatom.surprisedrops.DropSettings;
-import com.iceyatom.surprisedrops.network.SurpriseDropsPayloads;
+import com.iceyatom.pa9minigames.surprisedrops.DropCategory;
+import com.iceyatom.pa9minigames.surprisedrops.DropSettings;
+import com.iceyatom.pa9minigames.surprisedrops.network.SurpriseDropsPayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -108,8 +108,8 @@ public class LootTableScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int cx = width / 2;
 		graphics.centeredText(font, title, cx, 8, COLOR_TEXT);
 		Component status;
@@ -163,10 +163,12 @@ public class LootTableScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int x = getContentX();
 			int y = getContentY();
 			int right = getContentRight();
+			int mouseX = graphics.mouseX();
+			int mouseY = graphics.mouseY();
 			if (!stack.isEmpty() && !stack.is(Items.AIR)) {
 				graphics.item(stack, x, y + 2);
 				if (mouseX >= x && mouseX < x + 16 && mouseY >= y + 2 && mouseY < y + 18) {

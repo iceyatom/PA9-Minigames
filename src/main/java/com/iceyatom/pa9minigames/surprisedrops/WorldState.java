@@ -1,4 +1,4 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
@@ -16,7 +16,7 @@ public final class WorldState extends SavedData {
 	private static final Codec<WorldState> CODEC = DropSettings.CODEC.xmap(WorldState::new, WorldState::settings);
 
 	public static final SavedDataType<WorldState> TYPE = new SavedDataType<>(
-			Identifier.fromNamespaceAndPath(SurpriseDrops.MOD_ID, "world_state"),
+			Identifier.fromNamespaceAndPath(SurpriseDrops.ID, "world_state"),
 			WorldState::createForNewWorld,
 			CODEC,
 			null

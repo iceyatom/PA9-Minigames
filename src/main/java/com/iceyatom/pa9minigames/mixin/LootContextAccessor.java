@@ -1,4 +1,4 @@
-package com.iceyatom.surprisedrops.mixin;
+package com.iceyatom.pa9minigames.mixin;
 
 import net.minecraft.world.level.storage.loot.LootContext;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,5 +23,5 @@ import java.util.Set;
 @Mixin(LootContext.class)
 public interface LootContextAccessor {
 	@Accessor("visitedElements")
-	Set<LootContext.VisitedEntry<?>> surprisedrops$getVisitedElements();
+	Set<LootContext.VisitedEntry<?>> pa9minigames$getVisitedElements();
 }

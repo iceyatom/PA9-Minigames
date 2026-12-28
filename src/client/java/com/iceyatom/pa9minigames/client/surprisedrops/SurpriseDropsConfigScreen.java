@@ -1,9 +1,9 @@
-package com.iceyatom.surprisedrops.client;
+package com.iceyatom.pa9minigames.client.surprisedrops;
 
-import com.iceyatom.surprisedrops.DropSettings;
-import com.iceyatom.surprisedrops.SurpriseDropsConfig;
-import com.iceyatom.surprisedrops.SurpriseDropsHelper;
-import com.iceyatom.surprisedrops.network.SurpriseDropsPayloads;
+import com.iceyatom.pa9minigames.surprisedrops.DropSettings;
+import com.iceyatom.pa9minigames.surprisedrops.SurpriseDropsConfig;
+import com.iceyatom.pa9minigames.surprisedrops.SurpriseDropsHelper;
+import com.iceyatom.pa9minigames.surprisedrops.network.SurpriseDropsPayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -244,8 +244,8 @@ public class SurpriseDropsConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int cx = width / 2;
 		int left = cx - 155;
 		graphics.centeredText(font, title, cx, 10, COLOR_TEXT);
