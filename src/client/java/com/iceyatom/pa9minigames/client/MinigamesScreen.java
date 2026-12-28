@@ -45,8 +45,8 @@ public class MinigamesScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, 10, COLOR_TEXT);
 		graphics.centeredText(font, Component.translatable("pa9minigames.screen.subtitle"), width / 2, 24, COLOR_LABEL);
 	}
@@ -93,7 +93,7 @@ public class MinigamesScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int x = getContentX();
 			int y = getContentY();
 			if (hovered) {

@@ -1,6 +1,6 @@
 # PA9 Minigames
 
-A **Fabric mod** for **Minecraft Java Edition 26.3** that collects minigames in one place. Open
+A **Fabric mod** for **Minecraft Java Edition 26.4** that collects minigames in one place. Open
 **PA9 Minigames** from the pause menu to see the list of available minigames, then click one to
 change its settings.
 
@@ -12,21 +12,21 @@ change its settings.
 
 | Item | Version |
 |---|---|
-| Minecraft | Java Edition 26.3 |
-| Fabric Loader | 0.19.5+ |
-| Fabric API | 0.161.0+26.3 or later for Minecraft 26.3 (in `.minecraft/mods/`) |
+| Minecraft | Java Edition 26.4 |
+| Fabric Loader | 0.20.0+ |
+| Fabric API | 0.169.4+26.4 or later for Minecraft 26.4 (in `.minecraft/mods/`) |
 | Java | 25 (for building) |
 | Mod Menu | optional — adds a gear shortcut to the minigame list |
 
 ## Install
 
-1. Install Fabric Loader 0.19.5+ for Minecraft 26.3 via the Fabric installer.
-2. Put **Fabric API 0.161.0+26.3** (or later for Minecraft 26.3) in `.minecraft/mods/`, or in the
+1. Install Fabric Loader 0.20.0+ for Minecraft 26.4 via the Fabric installer.
+2. Put **Fabric API 0.169.4+26.4** (or later for Minecraft 26.4) in `.minecraft/mods/`, or in the
    server's `mods/` folder.
-3. Put **`pa9-minigames - 26.3 - 1.0.0.jar`** (from `build/libs/`) in the same folder. If you used the
+3. Put **`pa9-minigames - 26.4 - 1.0.0.jar`** (from `build/libs/`) in the same folder. If you used the
    mod under its old name, delete the `surprise-drops` jar: the two can't run together.
 4. (Optional) add Mod Menu.
-5. Launch the `fabric-loader-26.3` profile.
+5. Launch the `fabric-loader-26.4` profile.
 
 All minigame logic runs on the server (including the built-in server in single-player). On a
 dedicated server the mod **must be installed on the server**; it is optional on clients, which only
@@ -177,7 +177,7 @@ the screen. Edit it and run `/surprisedrops reload` to apply changes.
 cd PA9-Minigames     # the cloned repo folder
 java -version        # must report 25
 gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
-# Output: build/libs/pa9-minigames - 26.3 - 1.0.0.jar
+# Output: build/libs/pa9-minigames - 26.4 - 1.0.0.jar
 ```
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build declares

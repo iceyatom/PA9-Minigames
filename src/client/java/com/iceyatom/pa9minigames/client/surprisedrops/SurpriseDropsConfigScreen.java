@@ -244,8 +244,8 @@ public class SurpriseDropsConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int cx = width / 2;
 		int left = cx - 155;
 		graphics.centeredText(font, title, cx, 10, COLOR_TEXT);
