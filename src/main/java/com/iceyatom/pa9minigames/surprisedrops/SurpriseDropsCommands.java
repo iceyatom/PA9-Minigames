@@ -1,4 +1,4 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;

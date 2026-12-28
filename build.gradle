@@ -22,7 +22,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"surprisedrops" {
+		"pa9minigames" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -70,7 +70,7 @@ java {
 }
 
 // Matches the naming convention used by the other PA9 mods:
-// "<name> - <minecraft_version> - <mod_version>.jar", e.g. "surprise-drops - 26.3 - 1.0.0.jar".
+// "<name> - <minecraft_version> - <mod_version>.jar", e.g. "pa9-minigames - 26.3 - 1.0.0.jar".
 def outputBaseName = "${project.archives_base_name} - ${project.minecraft_version} - ${project.mod_version}"
 
 jar {

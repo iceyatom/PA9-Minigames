@@ -1,8 +1,8 @@
-package com.iceyatom.surprisedrops.client;
+package com.iceyatom.pa9minigames.client.surprisedrops;
 
-import com.iceyatom.surprisedrops.DropCategory;
-import com.iceyatom.surprisedrops.DropSettings;
-import com.iceyatom.surprisedrops.network.SurpriseDropsPayloads;
+import com.iceyatom.pa9minigames.surprisedrops.DropCategory;
+import com.iceyatom.pa9minigames.surprisedrops.DropSettings;
+import com.iceyatom.pa9minigames.surprisedrops.network.SurpriseDropsPayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

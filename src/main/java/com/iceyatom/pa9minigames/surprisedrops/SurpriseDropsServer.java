@@ -1,6 +1,6 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
-import com.iceyatom.surprisedrops.network.SurpriseDropsPayloads;
+import com.iceyatom.pa9minigames.surprisedrops.network.SurpriseDropsPayloads;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;

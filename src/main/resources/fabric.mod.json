@@ -1,9 +1,9 @@
 {
 	"schemaVersion": 1,
-	"id": "surprisedrops",
+	"id": "pa9minigames",
 	"version": "${version}",
-	"name": "PA9 Surprise Drops",
-	"description": "Every drop becomes a random item in a random quantity. Each loot table (blocks, mobs, chests, fishing and more) is assigned one replacement item from the world seed, and every drop multiplies the vanilla amount by a random value in a configurable range. Shuffle re-rolls every assignment at once.",
+	"name": "PA9 Minigames",
+	"description": "A collection of Minecraft minigames, each with its own settings. Surprise Drops: every drop becomes a random item in a random quantity. Each loot table (blocks, mobs, chests, fishing and more) is assigned one replacement item from the world seed, and every drop multiplies the vanilla amount by a random value in a configurable range. Shuffle re-rolls every assignment at once.",
 	"authors": [
 		"PersonalAtom9"
 	],
@@ -12,21 +12,21 @@
 		"sources": ""
 	},
 	"license": "MIT",
-	"icon": "assets/surprisedrops/icon.png",
+	"icon": "assets/pa9minigames/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.iceyatom.surprisedrops.SurpriseDrops"
+			"com.iceyatom.pa9minigames.PA9Minigames"
 		],
 		"client": [
-			"com.iceyatom.surprisedrops.client.SurpriseDropsClient"
+			"com.iceyatom.pa9minigames.client.PA9MinigamesClient"
 		],
 		"modmenu": [
-			"com.iceyatom.surprisedrops.client.ModMenuIntegration"
+			"com.iceyatom.pa9minigames.client.ModMenuIntegration"
 		]
 	},
 	"mixins": [
-		"surprisedrops.mixins.json"
+		"pa9minigames.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
@@ -36,5 +36,8 @@
 	},
 	"suggests": {
 		"modmenu": "*"
+	},
+	"breaks": {
+		"surprisedrops": "*"
 	}
 }

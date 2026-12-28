@@ -1,4 +1,4 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;

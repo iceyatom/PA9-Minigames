@@ -1,6 +1,6 @@
-package com.iceyatom.surprisedrops.client;
+package com.iceyatom.pa9minigames.client.surprisedrops;
 
-import com.iceyatom.surprisedrops.DropSettings;
+import com.iceyatom.pa9minigames.surprisedrops.DropSettings;
 
 /** The last settings the server sent this client (PKT-04). Reset on disconnect. */
 public final class ClientState {

@@ -1,17 +1,12 @@
-# PA9 Surprise Drops
+# PA9 Minigames
 
-A **Fabric mod** for **Minecraft Java Edition 26.3** that replaces every item drop with a randomly
-assigned item in a randomly rolled quantity. Each loot table (a block, a mob, a chest, a fishing
-catch) is permanently assigned one replacement item. Every time that table pays out, the mod swaps
-the result for that item, keeping the vanilla quantity and multiplying it by a fresh random value
-between a configurable minimum and maximum. A multiplier of 1 keeps the normal vanilla amount.
+A **Fabric mod** for **Minecraft Java Edition 26.3** that collects minigames in one place. Open
+**PA9 Minigames** from the pause menu to see the list of available minigames, then click one to
+change its settings.
 
-Example: with a multiplier range of 1–1,000, breaking Stone might always drop Diamonds, but one
-break yields 3 Diamonds and the next yields 740. A **Shuffle** button re-rolls every assignment at
-once.
-
-Built from `PA9 Surprise Drops SRS.pdf` (SRS v1.0). FR/NFR/PKT/TC IDs in the source refer to that
-document.
+| Minigame | What it does |
+|---|---|
+| [Surprise Drops](#surprise-drops) | Every item drop becomes a randomly assigned item in a random quantity. |
 
 ## Requirements
 
@@ -21,25 +16,46 @@ document.
 | Fabric Loader | 0.19.5+ |
 | Fabric API | 0.161.0+26.3 or later for Minecraft 26.3 (in `.minecraft/mods/`) |
 | Java | 25 (for building) |
-| Mod Menu | optional — adds a gear shortcut to the config screen |
+| Mod Menu | optional — adds a gear shortcut to the minigame list |
 
 ## Install
 
 1. Install Fabric Loader 0.19.5+ for Minecraft 26.3 via the Fabric installer.
 2. Put **Fabric API 0.161.0+26.3** (or later for Minecraft 26.3) in `.minecraft/mods/`, or in the
    server's `mods/` folder.
-3. Put **`surprise-drops - 26.3 - 1.0.0.jar`** (from `build/libs/`) in the same folder.
+3. Put **`pa9-minigames - 26.3 - 1.0.0.jar`** (from `build/libs/`) in the same folder. If you used the
+   mod under its old name, delete the `surprise-drops` jar: the two can't run together.
 4. (Optional) add Mod Menu.
 5. Launch the `fabric-loader-26.3` profile.
 
-All drop logic runs on the server (including the built-in server in single-player). On a
+All minigame logic runs on the server (including the built-in server in single-player). On a
 dedicated server the mod **must be installed on the server**; it is optional on clients, which only
-need it to open the configuration screen. Players without the mod can still join and see the
+need it to open the settings screens. Players without the mod can still join and see the
 replaced drops normally.
 
 ## Use
 
-- **How drops change** — while the mod is ON, whenever a loot table rolls items, the whole result
+Click the **PA9 Minigames** button in the bottom-left corner of the pause menu (or Mod Menu's gear)
+to open the list of minigames. Each row shows the minigame and, while you are in a world, whether it
+is ON or OFF. Scroll if the list is longer than the screen, and click a row to open that minigame's
+settings. **Done**, **Cancel** or Esc brings you back to the list.
+
+## Surprise Drops
+
+Surprise Drops replaces every item drop with a randomly assigned item in a randomly rolled quantity.
+Each loot table (a block, a mob, a chest, a fishing catch) is permanently assigned one replacement
+item. Every time that table pays out, the minigame swaps the result for that item, keeping the
+vanilla quantity and multiplying it by a fresh random value between a configurable minimum and
+maximum. A multiplier of 1 keeps the normal vanilla amount.
+
+Example: with a multiplier range of 1–1,000, breaking Stone might always drop Diamonds, but one
+break yields 3 Diamonds and the next yields 740. A **Shuffle** button re-rolls every assignment at
+once.
+
+Built from `PA9 Surprise Drops SRS.pdf` (SRS v1.0). FR/NFR/PKT/TC IDs in the source refer to that
+document.
+
+- **How drops change** — while Surprise Drops is ON, whenever a loot table rolls items, the whole result
   is replaced by that table's assigned item. The base quantity is the total the vanilla roll
   produced (a Zombie dropping 2 Rotten Flesh has a base of 2), multiplied by a random whole number
   from your range, rolled fresh for every drop. If the vanilla roll produced nothing (a leaf block
@@ -71,9 +87,9 @@ replaced drops normally.
 - **Turn it on and off** — use the master toggle in the config screen, or run
   `/surprisedrops enable` / `/surprisedrops disable`. A brief message above the hotbar confirms the
   change ("Surprise Drops: ON"). While OFF, all drops are exactly vanilla.
-- **Open the config screen** — click the **Surprise Drops** button in the bottom-left corner of the
-  pause menu, bind "Open Surprise Drops settings" in Options → Controls (unbound by default, or set
-  `open_config_keybind` in the config), or use Mod Menu's gear. The screen has:
+- **Open the config screen** — click **Surprise Drops** in the PA9 Minigames list, or bind "Open
+  Surprise Drops settings" in Options → Controls to go straight there (unbound by default, or set
+  `open_config_keybind` in the config). The screen has:
   - the **master toggle**;
   - **Minimum** and **Maximum multiplier** fields — whole numbers from 1 to 10,000, minimum ≤
     maximum. An invalid entry turns red and disables **Done** until fixed. Above 1,000 a warning
@@ -125,16 +141,17 @@ replaced drops normally.
   - `/surprisedrops lookup <loot table>` — shows the assigned item, category and current range,
     e.g. `/surprisedrops lookup minecraft:blocks/stone`
 - **Safety** — if replacing a drop ever throws an error, that roll falls back to vanilla, a warning
-  is logged and operators are told in chat. After three failures in a row the mod switches itself
-  off until the server restarts.
+  is logged and operators are told in chat. After three failures in a row Surprise Drops switches
+  itself off until the server restarts.
 
 Works in survival, creative and adventure, in every difficulty, in single-player and on servers.
 
-## Settings and the config file
+### Settings and the config file
 
 Each world saves its own settings (on/off, seed, multiplier range, category toggles and survival
 items only), so every
 world keeps its own assignments. The first time the mod loads in a world it picks a random seed.
+Worlds and config files from when the mod was called PA9 Surprise Drops keep working unchanged.
 
 `config/surprisedrops.toml` holds the **defaults for new worlds** plus options with no button in
 the screen. Edit it and run `/surprisedrops reload` to apply changes.
@@ -157,15 +174,21 @@ the screen. Edit it and run `/surprisedrops reload` to apply changes.
 ## Build from source
 
 ```bash
-cd "Surprise Drops"
+cd PA9-Minigames     # the cloned repo folder
 java -version        # must report 25
 gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
-# Output: build/libs/surprise-drops - 26.3 - 1.0.0.jar
+# Output: build/libs/pa9-minigames - 26.3 - 1.0.0.jar
 ```
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build declares
 no `mappings` dependency. Unit tests for the assignment, multiplier and stack-splitting logic
 (`SurpriseDropsHelper`) run as part of `build`.
+
+### Add a minigame
+
+Put its code in its own package next to `surprisedrops`, start it from `PA9Minigames` and
+`PA9MinigamesClient`, then add an entry to `Minigame.ALL` and its name and description to
+`en_us.json`. The list screen picks it up from there.
 
 ## License
 

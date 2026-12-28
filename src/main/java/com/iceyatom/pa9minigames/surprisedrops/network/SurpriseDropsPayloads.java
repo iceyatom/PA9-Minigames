@@ -1,7 +1,7 @@
-package com.iceyatom.surprisedrops.network;
+package com.iceyatom.pa9minigames.surprisedrops.network;
 
-import com.iceyatom.surprisedrops.DropSettings;
-import com.iceyatom.surprisedrops.SurpriseDrops;
+import com.iceyatom.pa9minigames.surprisedrops.DropSettings;
+import com.iceyatom.pa9minigames.surprisedrops.SurpriseDrops;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,7 +17,7 @@ public final class SurpriseDropsPayloads {
 	}
 
 	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String path) {
-		return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(SurpriseDrops.MOD_ID, path));
+		return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(SurpriseDrops.ID, path));
 	}
 
 	/**
@@ -79,7 +79,7 @@ public final class SurpriseDropsPayloads {
 	 *
 	 * @param table    loot table ID
 	 * @param item     assigned item ID, or "" if the pool is empty
-	 * @param category {@link com.iceyatom.surprisedrops.DropCategory} ordinal
+	 * @param category {@link com.iceyatom.pa9minigames.surprisedrops.DropCategory} ordinal
 	 */
 	public record TableEntry(String table, String item, int category) {
 	}

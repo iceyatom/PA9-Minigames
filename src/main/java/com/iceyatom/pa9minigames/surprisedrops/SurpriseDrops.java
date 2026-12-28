@@ -1,7 +1,7 @@
-package com.iceyatom.surprisedrops;
+package com.iceyatom.pa9minigames.surprisedrops;
 
-import com.iceyatom.surprisedrops.network.SurpriseDropsPayloads;
-import net.fabricmc.api.ModInitializer;
+import com.iceyatom.pa9minigames.PA9Minigames;
+import com.iceyatom.pa9minigames.surprisedrops.network.SurpriseDropsPayloads;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
@@ -13,18 +13,25 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Common entrypoint. All drop logic runs on the logical server (dedicated or integrated).
+ * The Surprise Drops minigame. All drop logic runs on the logical server (dedicated or integrated).
  */
-public class SurpriseDrops implements ModInitializer {
-	public static final String MOD_ID = "surprisedrops";
-	public static final Logger LOGGER = LoggerFactory.getLogger("PA9 Surprise Drops");
+public final class SurpriseDrops {
+	/**
+	 * The minigame's own ID, used for its command, config file, packets and saved world state. It is
+	 * the mod ID from before the mod became PA9 Minigames, so existing worlds keep their settings.
+	 */
+	public static final String ID = "surprisedrops";
+	public static final Logger LOGGER = LoggerFactory.getLogger(PA9Minigames.NAME + "/Surprise Drops");
 
 	/** Cached world state for the running server, so a loot roll is a field read (NFR-02). */
 	private static volatile MinecraftServer currentServer;
 	private static volatile WorldState currentState;
 
-	@Override
-	public void onInitialize() {
+	private SurpriseDrops() {
+	}
+
+	/** Called once by {@link PA9Minigames}. */
+	public static void init() {
 		SurpriseDropsConfig.load();
 
 		// Section 8: payloads only carry configuration-screen data. Clients without the mod
@@ -57,8 +64,6 @@ public class SurpriseDrops implements ModInitializer {
 				SurpriseDropsServer.sync(handler.getPlayer(), WorldState.get(server).settings()));
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> SurpriseDropsCommands.register(dispatcher));
-
-		LOGGER.info("PA9 Surprise Drops initialised");
 	}
 
 	/** Current per-world settings for a server. */

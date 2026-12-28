@@ -1,10 +1,16 @@
 {
-	"key.category.surprisedrops.main": "PA9 Surprise Drops",
+	"key.category.pa9minigames.main": "PA9 Minigames",
 	"key.surprisedrops.open_config": "Open Surprise Drops settings",
 
-	"surprisedrops.button.pause": "Surprise Drops",
+	"pa9minigames.button.pause": "PA9 Minigames",
+	"pa9minigames.screen.title": "PA9 Minigames",
+	"pa9minigames.screen.subtitle": "Choose a minigame to change its settings",
+	"pa9minigames.screen.narration": "%s: %s",
 
-	"surprisedrops.screen.title": "PA9 Surprise Drops",
+	"pa9minigames.minigame.surprisedrops.name": "Surprise Drops",
+	"pa9minigames.minigame.surprisedrops.description": "Every drop becomes a random item",
+
+	"surprisedrops.screen.title": "Surprise Drops",
 	"surprisedrops.screen.master": "Surprise Drops",
 	"surprisedrops.screen.min": "Minimum multiplier",
 	"surprisedrops.screen.max": "Maximum multiplier",
@@ -31,14 +37,14 @@
 	"surprisedrops.screen.error_order": "The minimum must not be greater than the maximum",
 	"surprisedrops.screen.warning_large": "Warning: very large multipliers can create many item entities and affect performance",
 	"surprisedrops.screen.read_only": "Read-only: only operators can change these settings",
-	"surprisedrops.screen.no_server": "Read-only: join a world running Surprise Drops to edit its settings",
+	"surprisedrops.screen.no_server": "Read-only: join a world running PA9 Minigames to edit its settings",
 
 	"surprisedrops.screen.tables": "Loot Tables",
 	"surprisedrops.tables.title": "Loot Table Assignments",
 	"surprisedrops.tables.search": "Search",
 	"surprisedrops.tables.search_hint": "Search loot tables, items or categories",
 	"surprisedrops.tables.loading": "Loading assignments from the server...",
-	"surprisedrops.tables.no_server": "Join a world running Surprise Drops to see its assignments",
+	"surprisedrops.tables.no_server": "Join a world running PA9 Minigames to see its assignments",
 	"surprisedrops.tables.status": "Showing %s of %s loot tables - seed %s",
 	"surprisedrops.tables.no_item": "(no item)",
 	"surprisedrops.tables.category_off": "%s (OFF)",
