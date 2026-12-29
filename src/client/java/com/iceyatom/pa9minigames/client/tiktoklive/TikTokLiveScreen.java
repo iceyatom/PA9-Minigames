@@ -1,5 +1,6 @@
 package com.iceyatom.pa9minigames.client.tiktoklive;
 
+import com.iceyatom.pa9minigames.tiktoklive.ActionType;
 import com.iceyatom.pa9minigames.tiktoklive.GiftAction;
 import com.iceyatom.pa9minigames.tiktoklive.GiftText;
 import com.iceyatom.pa9minigames.tiktoklive.TikTokLiveSettings;
@@ -44,8 +45,7 @@ public class TikTokLiveScreen extends Screen {
 	public TikTokLiveScreen(Screen parent) {
 		super(Component.translatable("tiktoklive.screen.title"));
 		this.parent = parent;
-		double seconds = settings.cooldownSeconds;
-		cooldownText = seconds == Math.rint(seconds) ? Long.toString((long) seconds) : Double.toString(seconds);
+		cooldownText = GiftText.formatSeconds(settings.cooldownSeconds);
 	}
 
 	@Override
@@ -66,14 +66,15 @@ public class TikTokLiveScreen extends Screen {
 		cooldown.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.cooldown_tooltip")));
 		cooldown.setResponder(s -> {
 			cooldownText = s;
-			Double seconds = GiftText.parseCooldown(s);
+			Double seconds = GiftText.parseSeconds(s, 0, TikTokLiveSettings.MAX_COOLDOWN_SECONDS);
 			cooldown.setTextColor(seconds != null ? COLOR_FIELD : COLOR_ERROR);
 			if (seconds != null) {
 				settings.cooldownSeconds = seconds;
 			}
 		});
-		clearButton = addRenderableWidget(Button.builder(Component.translatable("tiktoklive.screen.clear_queue"), b -> TikTokLiveController.queue().clear())
-				.bounds(left + 230, 70, 80, 20).build());
+		clearButton = addRenderableWidget(Button.builder(Component.translatable("tiktoklive.screen.clear_queue"), b -> TikTokLiveController.clearWork())
+				.bounds(left + 230, 70, 80, 20)
+				.tooltip(Tooltip.create(Component.translatable("tiktoklive.screen.clear_queue_tooltip"))).build());
 
 		list = addRenderableWidget(new GiftList(minecraft, width, height - LIST_TOP - LIST_BOTTOM_MARGIN, LIST_TOP));
 		for (GiftAction action : settings.gifts) {
@@ -115,7 +116,7 @@ public class TikTokLiveScreen extends Screen {
 		boolean disconnected = TikTokLiveController.connection().state() == TikTokConnection.State.DISCONNECTED;
 		connectButton.setMessage(Component.translatable(disconnected ? "tiktoklive.screen.connect" : "tiktoklive.screen.disconnect"));
 		connectButton.active = !disconnected || TikTokLiveController.isHosting() && GiftText.parseUsername(settings.username) != null;
-		clearButton.active = TikTokLiveController.queue().size() > 0;
+		clearButton.active = TikTokLiveController.hasWork();
 	}
 
 	@Override
@@ -181,11 +182,13 @@ public class TikTokLiveScreen extends Screen {
 		}
 	}
 
-	/** Two lines: gift name and command, then the options for that gift. */
+	/** Two lines: gift name and command (or effect duration), then the options for that gift. */
 	private class Row extends ContainerObjectSelectionList.Entry<Row> {
 		private final GiftAction action;
 		private final EditBox gift;
 		private final EditBox command;
+		private final EditBox duration;
+		private final CycleButton<ActionType> type;
 		private final CycleButton<Boolean> notify;
 		private final CycleButton<Boolean> perGift;
 		private final Button test;
@@ -209,21 +212,49 @@ public class TikTokLiveScreen extends Screen {
 			command.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.command_tooltip")));
 			command.setTooltipDelay(Duration.ofSeconds(1)); // it would cover the row while typing
 
+			duration = new EditBox(font, 0, 0, 50, 20, Component.translatable("tiktoklive.screen.duration"));
+			duration.setMaxLength(7);
+			duration.setValue(GiftText.formatSeconds(action.effectSeconds));
+			duration.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.duration_tooltip")));
+			duration.setTooltipDelay(Duration.ofSeconds(1));
+			duration.setResponder(s -> {
+				Double seconds = GiftText.parseSeconds(s, TikTokLiveSettings.MIN_EFFECT_SECONDS, TikTokLiveSettings.MAX_EFFECT_SECONDS);
+				duration.setTextColor(seconds != null ? COLOR_FIELD : COLOR_ERROR);
+				if (seconds != null) {
+					action.effectSeconds = seconds;
+				}
+			});
+
+			type = CycleButton.<ActionType>builder(t -> Component.translatable("tiktoklive.action." + t.id()), action.type)
+					.withValues(ActionType.values())
+					.displayOnlyValue()
+					.create(0, 0, 88, 20, Component.translatable("tiktoklive.screen.action"), (b, v) -> {
+						action.type = v;
+						updateType();
+					});
+			type.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.action_tooltip")));
 			notify = CycleButton.onOffBuilder(action.notify)
-					.create(0, 0, 100, 20, Component.translatable("tiktoklive.screen.notify"), (b, v) -> action.notify = v);
+					.create(0, 0, 66, 20, Component.translatable("tiktoklive.screen.notify"), (b, v) -> action.notify = v);
 			notify.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.notify_tooltip")));
 			perGift = CycleButton.booleanBuilder(Component.translatable("tiktoklive.screen.per_gift"),
 							Component.translatable("tiktoklive.screen.per_combo"), action.perGift)
-					.create(0, 0, 105, 20, Component.translatable("tiktoklive.screen.run"), (b, v) -> action.perGift = v);
+					.displayOnlyValue()
+					.create(0, 0, 62, 20, Component.translatable("tiktoklive.screen.run"), (b, v) -> action.perGift = v);
 			perGift.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.run_tooltip")));
 			test = Button.builder(Component.translatable("tiktoklive.screen.test"), b -> TikTokLiveController.test(action))
-					.bounds(0, 0, 40, 20).tooltip(Tooltip.create(Component.translatable("tiktoklive.screen.test_tooltip"))).build();
+					.bounds(0, 0, 34, 20).tooltip(Tooltip.create(Component.translatable("tiktoklive.screen.test_tooltip"))).build();
 			remove = Button.builder(Component.translatable("tiktoklive.screen.remove"), b -> {
 				settings.gifts.remove(action);
 				list.remove(this);
-			}).bounds(0, 0, 50, 20).build();
-			widgets = List.of(gift, command, notify, perGift, test, remove);
+			}).bounds(0, 0, 48, 20).build();
+			widgets = List.of(gift, command, duration, type, notify, perGift, test, remove);
+			updateType();
 			updateButtons();
+		}
+
+		private void updateType() {
+			command.setVisible(!action.type.isEffect());
+			duration.setVisible(action.type.isEffect());
 		}
 
 		void updateButtons() {
@@ -236,10 +267,15 @@ public class TikTokLiveScreen extends Screen {
 			int y = getContentY();
 			gift.setPosition(x, y);
 			command.setPosition(x + 105, y);
-			notify.setPosition(x, y + 23);
-			perGift.setPosition(x + 105, y + 23);
-			test.setPosition(x + 215, y + 23);
-			remove.setPosition(x + 260, y + 23);
+			duration.setPosition(x + 205, y);
+			if (action.type.isEffect()) {
+				graphics.text(font, Component.translatable("tiktoklive.screen.duration"), x + 108, y + 6, COLOR_LABEL);
+			}
+			type.setPosition(x, y + 23);
+			notify.setPosition(x + 91, y + 23);
+			perGift.setPosition(x + 160, y + 23);
+			test.setPosition(x + 225, y + 23);
+			remove.setPosition(x + 262, y + 23);
 			for (AbstractWidget widget : widgets) {
 				widget.extractRenderState(graphics);
 			}

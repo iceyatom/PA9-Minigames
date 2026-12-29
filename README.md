@@ -7,7 +7,7 @@ change its settings.
 | Minigame | What it does |
 |---|---|
 | [Surprise Drops](#surprise-drops) | Every item drop becomes a randomly assigned item in a random quantity. |
-| [TikTok Live](#tiktok-live) | Gifts sent on a TikTok live stream run Minecraft commands in your world. |
+| [TikTok Live](#tiktok-live) | Gifts sent on a TikTok live stream run Minecraft commands or flip and stretch your screen. |
 
 ## Requirements
 
@@ -175,32 +175,42 @@ the screen. Edit it and run `/surprisedrops reload` to apply changes.
 
 ## TikTok Live
 
-Connect to anyone's TikTok live stream and give each gift a Minecraft command. It works in worlds you
-host: single-player, or opened to LAN.
+Connect to anyone's TikTok live stream and choose what each gift does: run a Minecraft command, or
+mirror, flip or stretch your screen for a while. It works in worlds you host: single-player, or opened
+to LAN.
 
 1. In a world, open **PA9 Minigames → TikTok Live**.
 2. Type a TikTok username (`name`, `@name` or a profile link) and click **Connect**. The stream must
    be live. You don't need a TikTok account or key.
 3. Click **Add Gift**, then type the gift's name as TikTok shows it (`Rose`) and a command
-   (`/summon zombie`). Capital letters in the gift name don't matter.
+   (`/summon zombie`). Capital letters in the gift name don't matter. For a screen effect, click
+   **Command** until it shows the effect you want, then type how many seconds it lasts.
 4. Click **Test** to try a line without a real gift, then go back to the game.
 
 - **Gift lines** — each line has:
+  - the **action** — **Command**, or one of the screen effects below;
   - **Notify** — ON shows who sent the gift in the middle of the screen and plays a note block bell
-    when the command runs;
-  - **Run** — for a combo such as Rose x10, **Per gift** runs the command 10 times and **Per combo**
-    runs it once, when the combo ends;
+    when the action happens;
+  - **Per gift** or **Per combo** — for a combo such as Rose x10, **Per gift** does the action 10 times
+    and **Per combo** does it once, when the combo ends;
   - **Test** and **Remove**.
 
-  Two lines can use the same gift; both run. Gifts that aren't in the list do nothing. **Last gift**
+  Two lines can use the same gift; both happen. Gifts that aren't in the list do nothing. **Last gift**
   shows the latest gift on the stream, which helps with finding a gift's exact name.
 - **Commands** — run as you, where you are standing, with operator permission even if cheats are off.
   You can use `{user}` (the sender's username), `{gift}` (the gift's name) and `{count}` (gifts in the
   combo; for a **Per gift** line, how many so far). Symbols that mean something in commands are
   removed from names, so a viewer can't change what your command does.
-- **Queue and cooldown** — commands run one at a time in the order the gifts arrived, with the
+- **Screen effects** — **Mirror** flips the world left to right, **Upside Down** flips it top to bottom,
+  and **Stretch** makes everything look twice as wide, like a stretched resolution. Each line sets how
+  long its effect lasts, from 0.1 to 3600 seconds. Different effects can be on at once. Another gift
+  for an effect that is already on adds its time, so with **Per gift** a Rose x10 lasts 10 times as
+  long. The HUD, chat and menus stay normal, and the time stops while the game is paused. Only the
+  host sees the effects. They end when you leave the world.
+- **Queue and cooldown** — commands and effects happen one at a time in the order the gifts arrived, with the
   cooldown (0 to 3600 seconds) between them. The queue waits while the game is paused. **Clear Queue**
-  throws away everything that is waiting. The notification appears when the command runs, so it can lag
+  throws away everything that is waiting and ends the screen effects. The notification appears when the
+  action happens, so it can lag
   behind the gift when the queue is long.
 - **Connection messages** — chat tells you when the mod is connecting, connected, or couldn't connect
   (unknown user, not live, too many connections), and when the stream ends. If the connection drops, it
@@ -226,7 +236,7 @@ gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build declares
 no `mappings` dependency. Unit tests for the assignment, multiplier and stack-splitting logic
-(`SurpriseDropsHelper`), and for TikTok Live's combos, queue, names and settings, run as part of
+(`SurpriseDropsHelper`), and for TikTok Live's combos, queue, effect timers, names and settings, run as part of
 `build`.
 
 The jar bundles TikTokLiveJava, DepenDance and Java-WebSocket (MIT) and Protocol Buffers (BSD-3-Clause).

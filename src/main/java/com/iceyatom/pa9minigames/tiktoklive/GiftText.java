@@ -25,14 +25,19 @@ public final class GiftText {
 		return USERNAME.matcher(text).matches() ? text : null;
 	}
 
-	/** Returns a cooldown in seconds, or null if the text isn't a number from 0 to the maximum. */
-	public static Double parseCooldown(String input) {
+	/** Returns the number of seconds, or null if the text isn't a number from the minimum to the maximum. */
+	public static Double parseSeconds(String input, double min, double max) {
 		try {
 			double value = Double.parseDouble(input.trim().replace(',', '.'));
-			return value >= 0 && value <= TikTokLiveSettings.MAX_COOLDOWN_SECONDS ? value : null;
+			return value >= min && value <= max ? value : null;
 		} catch (NumberFormatException e) {
 			return null;
 		}
+	}
+
+	/** The opposite of {@link #parseSeconds}: "10" rather than "10.0". */
+	public static String formatSeconds(double seconds) {
+		return seconds == Math.rint(seconds) ? Long.toString((long) seconds) : Double.toString(seconds);
 	}
 
 	public static String stripSlash(String command) {

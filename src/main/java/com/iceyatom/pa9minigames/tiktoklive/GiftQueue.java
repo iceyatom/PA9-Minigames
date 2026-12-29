@@ -4,15 +4,23 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 
-/** Commands waiting to run, in the order their gifts arrived, with one cooldown shared by all of them. */
+/** Commands and screen effects waiting to run, in the order their gifts arrived, with one cooldown shared by all of them. */
 public final class GiftQueue {
-	/** A command that is due now. {@code announce} is false for the repeats of a combo already announced. */
-	public record Run(String command, String name, String gift, int count, boolean announce) {
+	/**
+	 * An action that is due now.
+	 *
+	 * @param command       the command to run; unused for screen effects
+	 * @param effectSeconds how long a screen effect lasts; unused for commands
+	 * @param announce      false for the repeats of a combo already announced
+	 */
+	public record Run(ActionType type, String command, double effectSeconds, String name, String gift, int count, boolean announce) {
 	}
 
 	private static final class Entry {
 		final GiftAction action;
+		final ActionType type;
 		final String command;
+		final double effectSeconds;
 		final boolean notify;
 		GiftTracker.Update update;
 		int remaining;
@@ -20,7 +28,9 @@ public final class GiftQueue {
 
 		Entry(GiftAction action, GiftTracker.Update update, int runs) {
 			this.action = action;
+			this.type = action.type;
 			this.command = action.command;
+			this.effectSeconds = action.effectSeconds;
 			this.notify = action.notify;
 			this.update = update;
 			this.remaining = runs;
@@ -57,7 +67,7 @@ public final class GiftQueue {
 		entries.add(new Entry(action, update, runs));
 	}
 
-	/** Returns the next command if the cooldown has passed, or null. */
+	/** Returns the next action if the cooldown has passed, or null. */
 	public Run poll(long now, long cooldownMs) {
 		Entry entry = entries.peek();
 		if (entry == null || now < nextRunAt) {
@@ -70,11 +80,11 @@ public final class GiftQueue {
 		boolean notify = entry.notify && !entry.announced;
 		entry.announced = true;
 		GiftTracker.Update u = entry.update;
-		return new Run(GiftText.fillCommand(entry.command, u.handle(), u.gift(), u.total()),
+		return new Run(entry.type, GiftText.fillCommand(entry.command, u.handle(), u.gift(), u.total()), entry.effectSeconds,
 				GiftText.displaySafe(u.name()), GiftText.displaySafe(u.gift()), u.total(), notify);
 	}
 
-	/** Number of commands still to run. */
+	/** Number of actions still to run. */
 	public long size() {
 		return entries.stream().mapToLong(e -> e.remaining).sum();
 	}

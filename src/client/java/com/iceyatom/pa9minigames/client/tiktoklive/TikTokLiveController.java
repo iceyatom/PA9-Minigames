@@ -1,6 +1,8 @@
 package com.iceyatom.pa9minigames.client.tiktoklive;
 
 import com.iceyatom.pa9minigames.PA9Minigames;
+import com.iceyatom.pa9minigames.tiktoklive.ActionType;
+import com.iceyatom.pa9minigames.tiktoklive.EffectTimers;
 import com.iceyatom.pa9minigames.tiktoklive.GiftAction;
 import com.iceyatom.pa9minigames.tiktoklive.GiftQueue;
 import com.iceyatom.pa9minigames.tiktoklive.GiftText;
@@ -23,8 +25,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * TikTok Live: gifts on a live stream run commands in a world this player hosts. Everything runs in
- * the host's client; the commands run on its built-in server. Client thread only.
+ * TikTok Live: gifts on a live stream run commands or change the picture in a world this player
+ * hosts. Everything runs in the host's client; the commands run on its built-in server. Client thread only.
  */
 public final class TikTokLiveController {
 	public static final String ID = "tiktoklive";
@@ -32,6 +34,7 @@ public final class TikTokLiveController {
 	private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve(TikTokLiveSettings.FILE_NAME);
 	private static final GiftTracker TRACKER = new GiftTracker();
 	private static final GiftQueue QUEUE = new GiftQueue();
+	private static final EffectTimers EFFECTS = new EffectTimers();
 	private static TikTokLiveSettings settings = new TikTokLiveSettings();
 	private static TikTokConnection connection;
 	private static Component lastGift;
@@ -64,6 +67,23 @@ public final class TikTokLiveController {
 
 	static GiftQueue queue() {
 		return QUEUE;
+	}
+
+	static boolean hasWork() {
+		return QUEUE.size() > 0 || !EFFECTS.active().isEmpty();
+	}
+
+	/** Drops everything that is waiting and ends the screen effects. */
+	static void clearWork() {
+		QUEUE.clear();
+		EFFECTS.clear();
+	}
+
+	/** Called every frame with the list of screen effects to draw. */
+	public static void addScreenEffects(List<Identifier> effects) {
+		for (ActionType effect : EFFECTS.active()) {
+			effects.add(Identifier.fromNamespaceAndPath(PA9Minigames.MOD_ID, effect.id()));
+		}
 	}
 
 	/** The latest gift on the stream, listed or not, or null. Helps with finding a gift's exact name. */
@@ -102,8 +122,9 @@ public final class TikTokLiveController {
 		for (GiftTracker.Update update : TRACKER.expire(now)) {
 			QUEUE.add(update, settings.gifts);
 		}
-		// While the game is paused the server doesn't tick, so gifts wait in the queue.
+		// While the game is paused the server doesn't tick, so gifts wait in the queue and effects keep their time.
 		if (isHosting() && !minecraft.isPaused()) {
+			EFFECTS.tick();
 			GiftQueue.Run run = QUEUE.poll(now, settings.cooldownMs());
 			if (run != null) {
 				run(minecraft, run);
@@ -112,23 +133,31 @@ public final class TikTokLiveController {
 	}
 
 	private static void run(Minecraft minecraft, GiftQueue.Run run) {
+		if (run.type().isEffect()) {
+			EFFECTS.add(run.type(), run.effectSeconds());
+		} else {
+			runCommand(minecraft, run.command());
+		}
+		if (run.announce()) {
+			GiftNotification.show(run);
+		}
+	}
+
+	private static void runCommand(Minecraft minecraft, String command) {
 		IntegratedServer server = minecraft.getSingleplayerServer();
 		UUID host = minecraft.player.getUUID();
 		server.execute(() -> {
 			ServerPlayer player = server.getPlayerList().getPlayer(host);
 			if (player != null) {
 				server.getCommands().performPrefixedCommand(
-						player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER), run.command());
+						player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER), command);
 			}
 		});
-		if (run.announce()) {
-			GiftNotification.show(run);
-		}
 	}
 
 	private static void leaveWorld() {
 		connection.close();
-		QUEUE.clear();
+		clearWork();
 		TRACKER.clear();
 		lastGift = null;
 		GiftNotification.clear();

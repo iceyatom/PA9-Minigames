@@ -6,6 +6,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,14 +29,17 @@ class TikTokLiveTest {
 	}
 
 	@Test
-	void cooldownText() {
-		assertEquals(0.5, GiftText.parseCooldown("0.5"));
-		assertEquals(0.5, GiftText.parseCooldown("0,5"));
-		assertEquals(0.0, GiftText.parseCooldown("0"));
-		assertNull(GiftText.parseCooldown("-1"));
-		assertNull(GiftText.parseCooldown("3601"));
-		assertNull(GiftText.parseCooldown("NaN"));
-		assertNull(GiftText.parseCooldown(""));
+	void secondsText() {
+		assertEquals(0.5, GiftText.parseSeconds("0.5", 0, 3600));
+		assertEquals(0.5, GiftText.parseSeconds("0,5", 0, 3600));
+		assertEquals(0.0, GiftText.parseSeconds("0", 0, 3600));
+		assertNull(GiftText.parseSeconds("-1", 0, 3600));
+		assertNull(GiftText.parseSeconds("3601", 0, 3600));
+		assertNull(GiftText.parseSeconds("NaN", 0, 3600));
+		assertNull(GiftText.parseSeconds("", 0, 3600));
+		assertNull(GiftText.parseSeconds("0", 0.1, 3600));
+		assertEquals("10", GiftText.formatSeconds(10));
+		assertEquals("2.5", GiftText.formatSeconds(2.5));
 	}
 
 	@Test
@@ -120,6 +124,31 @@ class TikTokLiveTest {
 	}
 
 	@Test
+	void effectsNeedNoCommandAndCarryTheirDuration() {
+		GiftQueue queue = new GiftQueue();
+		queue.add(update("a", "Rose", 1, 1, true), List.of(GiftAction.effect("Rose", ActionType.STRETCH, 2.5, true, true)));
+		GiftQueue.Run run = queue.poll(0, 0);
+		assertEquals(ActionType.STRETCH, run.type());
+		assertEquals(2.5, run.effectSeconds());
+	}
+
+	@Test
+	void effectTimeAddsUpAndEffectsOverlap() {
+		EffectTimers timers = new EffectTimers();
+		timers.add(ActionType.STRETCH, 0.1);
+		timers.add(ActionType.STRETCH, 0.1);
+		timers.add(ActionType.FLIP_VERTICAL, 0.05);
+		assertEquals(Set.of(ActionType.STRETCH, ActionType.FLIP_VERTICAL), timers.active());
+		timers.tick();
+		assertEquals(Set.of(ActionType.STRETCH), timers.active());
+		timers.tick();
+		timers.tick();
+		assertFalse(timers.active().isEmpty());
+		timers.tick();
+		assertTrue(timers.active().isEmpty());
+	}
+
+	@Test
 	void unlistedAndIncompleteLinesAreIgnored() {
 		GiftQueue queue = new GiftQueue();
 		assertFalse(queue.add(update("a", "Rose", 1, 1, true), List.of(new GiftAction("GG", "say hi", true, true),
@@ -134,12 +163,23 @@ class TikTokLiveTest {
 		settings.username = "abc";
 		settings.cooldownSeconds = 2.5;
 		settings.gifts.add(new GiftAction("Rose", "say \"hi\" <b>", false, false));
+		settings.gifts.add(GiftAction.effect("GG", ActionType.FLIP_HORIZONTAL, 7, true, true));
 		settings.save(file);
 		TikTokLiveSettings loaded = TikTokLiveSettings.load(file);
 		assertEquals("abc", loaded.username);
 		assertEquals(2500, loaded.cooldownMs());
 		assertEquals("say \"hi\" <b>", loaded.gifts.getFirst().command);
 		assertFalse(loaded.gifts.getFirst().notify);
+		assertEquals(ActionType.FLIP_HORIZONTAL, loaded.gifts.getLast().type);
+		assertEquals(7, loaded.gifts.getLast().effectSeconds);
+		assertTrue(Files.readString(file).contains("\"flip_horizontal\""));
+
+		// Files from before effects existed, and unknown effects, are commands.
+		Files.writeString(file, "{\"gifts\": [{\"gift\": \"A\", \"command\": \"say a\"}, {\"gift\": \"B\", \"type\": \"nope\", \"effectSeconds\": -1}]}");
+		loaded = TikTokLiveSettings.load(file);
+		assertEquals(ActionType.COMMAND, loaded.gifts.getFirst().type);
+		assertEquals(ActionType.COMMAND, loaded.gifts.getLast().type);
+		assertEquals(10, loaded.gifts.getLast().effectSeconds);
 
 		Files.writeString(file, "{\"cooldownSeconds\": -4, \"gifts\": [null, {\"gift\": \"GG\"}]}");
 		loaded = TikTokLiveSettings.load(file);

@@ -4,11 +4,14 @@ package com.iceyatom.pa9minigames.tiktoklive;
 public final class GiftAction {
 	/** Gift name as TikTok shows it, e.g. "Rose". Case and surrounding spaces are ignored. */
 	public String gift = "";
-	/** Minecraft command, with or without the leading slash. May contain {user}, {gift} and {count}. */
+	public ActionType type = ActionType.COMMAND;
+	/** For {@link ActionType#COMMAND}: a Minecraft command, with or without the leading slash. May contain {user}, {gift} and {count}. */
 	public String command = "";
+	/** For screen effects: how long one run lasts. */
+	public double effectSeconds = 10;
 	/** Whether the on-screen notification and ding play. */
 	public boolean notify = true;
-	/** true: a combo of 10 runs the command 10 times. false: once, when the combo ends. */
+	/** true: a combo of 10 runs the action 10 times. false: once, when the combo ends. */
 	public boolean perGift = true;
 
 	public GiftAction() {
@@ -21,9 +24,16 @@ public final class GiftAction {
 		this.perGift = perGift;
 	}
 
-	/** Blank lines are kept in the list but never run. */
+	public static GiftAction effect(String gift, ActionType type, double seconds, boolean notify, boolean perGift) {
+		GiftAction action = new GiftAction(gift, "", notify, perGift);
+		action.type = type;
+		action.effectSeconds = seconds;
+		return action;
+	}
+
+	/** Unfinished lines are kept in the list but never run. */
 	public boolean isComplete() {
-		return !gift.isBlank() && !GiftText.stripSlash(command).isEmpty();
+		return !gift.isBlank() && (type.isEffect() || !GiftText.stripSlash(command).isEmpty());
 	}
 
 	public boolean matches(String giftName) {

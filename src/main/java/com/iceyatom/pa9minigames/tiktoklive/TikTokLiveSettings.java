@@ -17,6 +17,8 @@ import java.util.List;
 public final class TikTokLiveSettings {
 	public static final String FILE_NAME = "pa9-tiktok-live.json";
 	public static final double MAX_COOLDOWN_SECONDS = 3600;
+	public static final double MIN_EFFECT_SECONDS = 0.1;
+	public static final double MAX_EFFECT_SECONDS = 3600;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
 	public String username = "";
@@ -75,6 +77,12 @@ public final class TikTokLiveSettings {
 			}
 			if (action.command == null) {
 				action.command = "";
+			}
+			if (action.type == null) {
+				action.type = ActionType.COMMAND;
+			}
+			if (!(action.effectSeconds >= MIN_EFFECT_SECONDS && action.effectSeconds <= MAX_EFFECT_SECONDS)) {
+				action.effectSeconds = 10;
 			}
 		}
 	}
