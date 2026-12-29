@@ -7,7 +7,7 @@ change its settings.
 | Minigame | What it does |
 |---|---|
 | [Surprise Drops](#surprise-drops) | Every item drop becomes a randomly assigned item in a random quantity. |
-| [TikTok Live](#tiktok-live) | Gifts sent on a TikTok live stream run Minecraft commands or flip and stretch your screen. |
+| [TikTok Live](#tiktok-live) | Gifts sent on a TikTok live stream run Minecraft commands, flip and stretch your screen, or drop a nuke on you. |
 
 ## Requirements
 
@@ -81,6 +81,8 @@ document.
   - an Enchanted Book gets a random enchantment, and Suspicious Stew a random effect.
 
   All stacks from one drop share the same map, potion or enchantment.
+  Explorer maps from the same area are the same map for 30 seconds, so explosions don't freeze the game.
+  In a TikTok Live nuke, a map that isn't from the last 30 seconds drops as an Empty Map.
 - **Categories** — every loot table falls into one of four categories, each with its own toggle:
   **Blocks** (block drops), **Mobs** (entity drops), **Containers** (chest, barrel, vault and other
   container loot) and **Other** (fishing, archaeology, villager gifts, piglin bartering and
@@ -175,8 +177,8 @@ the screen. Edit it and run `/surprisedrops reload` to apply changes.
 
 ## TikTok Live
 
-Connect to anyone's TikTok live stream and choose what each gift does: run a Minecraft command, or
-mirror, flip or stretch your screen for a while. It works in worlds you host: single-player, or opened
+Connect to anyone's TikTok live stream and choose what each gift does: run a Minecraft command, mirror,
+flip or stretch your screen for a while, or drop a nuke on you. It works in worlds you host: single-player, or opened
 to LAN.
 
 1. In a world, open **PA9 Minigames → TikTok Live**.
@@ -188,7 +190,7 @@ to LAN.
 4. Click **Test** to try a line without a real gift, then go back to the game.
 
 - **Gift lines** — each line has:
-  - the **action** — **Command**, or one of the screen effects below;
+  - the **action** — **Command**, one of the screen effects below, or **Nuke**;
   - an optional **description** — text shown under the notification, so viewers can see what the gift
     does: "Alex / sent Rose! / to spawn a creeper". Leave it blank to show nothing;
   - **Notify** — ON shows who sent the gift in the middle of the screen and plays a note block bell
@@ -209,9 +211,18 @@ to LAN.
   for an effect that is already on adds its time, so with **Per gift** a Rose x10 lasts 10 times as
   long. The HUD, chat and menus stay normal, and the time stops while the game is paused. Only the
   host sees the effects. They end when you leave the world.
+- **Nuke** — the screen flashes black and cuts to a film of a yellow and black bomb falling out of the sky
+  onto your player. It explodes like 20 TNT, the screen flashes black again, and back in first person
+  you die, even in creative mode or with a totem. It lasts about 8 seconds; you can't move or be hurt
+  until the end.
+  - **Kills: Only me** or **Everyone** — Everyone kills every player in the world, wherever they are. Other
+    players don't see the film, and the explosion can hurt them if they are close.
+  - The explosion destroys blocks for good. The bomb lands on the surface above or below you, or right on
+    you in the Nether. Items you drop follow the `keepInventory` game rule.
+  - Other gifts wait until it is over. **Clear Queue** calls off a nuke that hasn't landed yet.
 - **Queue and cooldown** — commands and effects happen one at a time in the order the gifts arrived, with the
-  cooldown (0 to 3600 seconds) between them. The queue waits while the game is paused. **Clear Queue**
-  throws away everything that is waiting and ends the screen effects. The notification appears when the
+  cooldown (0 to 3600 seconds) between them. The queue waits while the game is paused or you are dead. **Clear Queue**
+  throws away everything that is waiting, ends the screen effects and calls off a falling nuke. The notification appears when the
   action happens, so it can lag
   behind the gift when the queue is long.
 - **Connection messages** — chat tells you when the mod is connecting, connected, or couldn't connect
@@ -238,10 +249,13 @@ gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build declares
 no `mappings` dependency. Unit tests for the assignment, multiplier and stack-splitting logic
-(`SurpriseDropsHelper`), and for TikTok Live's combos, queue, effect timers, names and settings, run as part of
+(`SurpriseDropsHelper`), and for TikTok Live's combos, queue, effect timers, nuke timing, names and settings, run as part of
 `build`.
 
 The jar bundles TikTokLiveJava, DepenDance and Java-WebSocket (MIT) and Protocol Buffers (BSD-3-Clause).
+
+The nuke's model and texture come from `tools/make_nuke_model.py` (Python with Pillow). Run it again
+after changing it.
 
 ### Add a minigame
 

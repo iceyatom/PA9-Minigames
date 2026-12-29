@@ -47,6 +47,8 @@ public final class TikTokLiveController {
 	public static void init() {
 		settings = TikTokLiveSettings.load(CONFIG);
 		connection = new TikTokConnection(Minecraft.getInstance(), TikTokLiveController::onGift);
+		NukeBlast.init();
+		ClientTickEvents.START_CLIENT_TICK.register(client -> NukeCutscene.beforeTick());
 		ClientTickEvents.END_CLIENT_TICK.register(TikTokLiveController::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(TikTokLiveController::leaveWorld));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE,
@@ -70,11 +72,12 @@ public final class TikTokLiveController {
 	}
 
 	static boolean hasWork() {
-		return QUEUE.size() > 0 || !EFFECTS.active().isEmpty();
+		return QUEUE.size() > 0 || !EFFECTS.active().isEmpty() || NukeCutscene.isRunning();
 	}
 
-	/** Drops everything that is waiting and ends the screen effects. */
+	/** Drops everything that is waiting, ends the screen effects and calls off a falling nuke. */
 	static void clearWork() {
+		NukeCutscene.stop();
 		QUEUE.clear();
 		EFFECTS.clear();
 	}
@@ -125,7 +128,10 @@ public final class TikTokLiveController {
 		// While the game is paused the server doesn't tick, so gifts wait in the queue and effects keep their time.
 		if (isHosting() && !minecraft.isPaused()) {
 			EFFECTS.tick();
-			GiftQueue.Run run = QUEUE.poll(now, settings.cooldownMs());
+			NukeCutscene.tick();
+			// Gifts also wait for a nuke to finish and for the host to respawn.
+			boolean ready = !NukeCutscene.isRunning() && minecraft.player.isAlive();
+			GiftQueue.Run run = ready ? QUEUE.poll(now, settings.cooldownMs()) : null;
 			if (run != null) {
 				run(minecraft, run);
 			}
@@ -133,10 +139,10 @@ public final class TikTokLiveController {
 	}
 
 	private static void run(Minecraft minecraft, GiftQueue.Run run) {
-		if (run.type().isEffect()) {
-			EFFECTS.add(run.type(), run.effectSeconds());
-		} else {
-			runCommand(minecraft, run.command());
+		switch (run.type()) {
+			case COMMAND -> runCommand(minecraft, run.command());
+			case NUKE -> NukeCutscene.start(minecraft, run.killEveryone());
+			default -> EFFECTS.add(run.type(), run.effectSeconds());
 		}
 		if (run.announce()) {
 			GiftNotification.show(run);

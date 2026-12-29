@@ -38,7 +38,13 @@ final class GiftNotification {
 		name = null;
 	}
 
+	/** Above the crosshair. */
 	static void extract(GuiGraphicsExtractor graphics) {
+		extract(graphics, graphics.guiHeight() / 2);
+	}
+
+	/** @param base the message is drawn just above this height */
+	static void extract(GuiGraphicsExtractor graphics, int base) {
 		if (name == null) {
 			return;
 		}
@@ -48,10 +54,9 @@ final class GiftNotification {
 			return;
 		}
 		int alpha = (int) Math.clamp(255 * left / FADE_MS, 8, 255) << 24;
-		int middle = graphics.guiHeight() / 2;
-		line(graphics, name, middle - 62, 2.0F, alpha | COLOR_NAME);
-		line(graphics, gift, middle - 40, 1.25F, alpha | COLOR_GIFT);
-		line(graphics, description, middle - 24, 1.0F, alpha | COLOR_DESCRIPTION);
+		line(graphics, name, base - 62, 2.0F, alpha | COLOR_NAME);
+		line(graphics, gift, base - 40, 1.25F, alpha | COLOR_GIFT);
+		line(graphics, description, base - 24, 1.0F, alpha | COLOR_DESCRIPTION);
 	}
 
 	/** Centered text, scaled down if it would not fit the screen. */

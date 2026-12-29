@@ -9,6 +9,8 @@ public final class GiftAction {
 	public String command = "";
 	/** For screen effects: how long one run lasts. */
 	public double effectSeconds = 10;
+	/** For {@link ActionType#NUKE}: whether it kills every player in the world, or only the host. */
+	public boolean killEveryone = false;
 	/** Optional text under the on-screen notification, saying what the gift does. */
 	public String description = "";
 	/** Whether the on-screen notification and ding play. */
@@ -35,7 +37,7 @@ public final class GiftAction {
 
 	/** Unfinished lines are kept in the list but never run. */
 	public boolean isComplete() {
-		return !gift.isBlank() && (type.isEffect() || !GiftText.stripSlash(command).isEmpty());
+		return !gift.isBlank() && (type != ActionType.COMMAND || !GiftText.stripSlash(command).isEmpty());
 	}
 
 	public boolean matches(String giftName) {

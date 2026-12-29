@@ -6,6 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
@@ -83,6 +85,23 @@ final class SpecialItems {
 	/** Decoded loot functions, keyed by their JSON. Cleared on server start and datapack reload. */
 	private static final Map<String, LootItemFunction> FUNCTIONS = new ConcurrentHashMap<>();
 
+	/** How long an explorer map is reused for more drops in the same area, in ticks. */
+	private static final long MAP_REUSE_TICKS = 600;
+
+	/** An area of 128 x 128 blocks. */
+	private record MapKey(ResourceKey<Level> dimension, String item, int areaX, int areaZ) {
+	}
+
+	private record RecentMap(ItemStack stack, long expiresAt) {
+	}
+
+	/**
+	 * Explorer maps made a moment ago. Finding a structure can take a second or more, and an explosion
+	 * can drop hundreds of maps at once, which would freeze the server.
+	 */
+	private static final Map<MapKey, RecentMap> RECENT_MAPS = new ConcurrentHashMap<>();
+	private static final ThreadLocal<Boolean> SKIP_SEARCHES = ThreadLocal.withInitial(() -> false);
+
 	private SpecialItems() {
 	}
 
@@ -93,6 +112,41 @@ final class SpecialItems {
 
 	static void clearCache() {
 		FUNCTIONS.clear();
+		RECENT_MAPS.clear();
+	}
+
+	/** See {@link SurpriseDrops#withoutMapSearches}. */
+	static void withoutMapSearches(Runnable task) {
+		SKIP_SEARCHES.set(true);
+		try {
+			task.run();
+		} finally {
+			SKIP_SEARCHES.remove();
+		}
+	}
+
+	private static ItemStack explorerMap(String id, String json, ItemStack stack, LootContext context) {
+		Vec3 origin = context.getOptional(LootContextParams.ORIGIN);
+		if (origin == null) {
+			return SKIP_SEARCHES.get() ? new ItemStack(Items.MAP) : newExplorerMap(json, stack, context);
+		}
+		long now = context.getLevel().getGameTime();
+		MapKey key = new MapKey(context.getLevel().dimension(), id, (int) Math.floor(origin.x / 128), (int) Math.floor(origin.z / 128));
+		RecentMap recent = RECENT_MAPS.get(key);
+		if (recent == null || recent.expiresAt() <= now) {
+			if (SKIP_SEARCHES.get()) {
+				return new ItemStack(Items.MAP);
+			}
+			RECENT_MAPS.values().removeIf(map -> map.expiresAt() <= now);
+			recent = new RecentMap(newExplorerMap(json, stack, context), now + MAP_REUSE_TICKS);
+			RECENT_MAPS.put(key, recent);
+		}
+		return recent.stack().copy();
+	}
+
+	private static ItemStack newExplorerMap(String json, ItemStack stack, LootContext context) {
+		ItemStack result = function(json, context).apply(stack, context);
+		return result.has(DataComponents.MAP_ID) ? result : new ItemStack(Items.MAP);
 	}
 
 	/**
@@ -106,8 +160,7 @@ final class SpecialItems {
 
 		String explorerMap = EXPLORER_MAPS.get(id);
 		if (explorerMap != null) {
-			ItemStack result = function(explorerMap, context).apply(stack, context);
-			return result.has(DataComponents.MAP_ID) ? result : new ItemStack(Items.MAP);
+			return explorerMap(id, explorerMap, stack, context);
 		}
 		if (item == Items.FILLED_MAP) {
 			Vec3 origin = context.getOptional(LootContextParams.ORIGIN);

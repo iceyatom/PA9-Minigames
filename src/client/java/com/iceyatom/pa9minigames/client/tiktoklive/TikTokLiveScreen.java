@@ -182,12 +182,13 @@ public class TikTokLiveScreen extends Screen {
 		}
 	}
 
-	/** Three lines: gift name and command (or effect duration), the description, and the options. */
+	/** Three lines: gift name and command (or what the action needs instead), the description, and the options. */
 	private class Row extends ContainerObjectSelectionList.Entry<Row> {
 		private final GiftAction action;
 		private final EditBox gift;
 		private final EditBox command;
 		private final EditBox duration;
+		private final CycleButton<Boolean> victims;
 		private final EditBox description;
 		private final CycleButton<ActionType> type;
 		private final CycleButton<Boolean> notify;
@@ -226,6 +227,11 @@ public class TikTokLiveScreen extends Screen {
 				}
 			});
 
+			victims = CycleButton.booleanBuilder(Component.translatable("tiktoklive.screen.kill_everyone"),
+							Component.translatable("tiktoklive.screen.kill_me"), action.killEveryone)
+					.create(0, 0, 205, 20, Component.translatable("tiktoklive.screen.kills"), (b, v) -> action.killEveryone = v);
+			victims.setTooltip(Tooltip.create(Component.translatable("tiktoklive.screen.kills_tooltip")));
+
 			description = new EditBox(font, 0, 0, ROW_WIDTH, 20, Component.translatable("tiktoklive.screen.description"));
 			description.setMaxLength(80);
 			description.setHint(Component.translatable("tiktoklive.screen.description_hint"));
@@ -257,14 +263,15 @@ public class TikTokLiveScreen extends Screen {
 				settings.gifts.remove(action);
 				list.remove(this);
 			}).bounds(0, 0, 48, 20).build();
-			widgets = List.of(gift, command, duration, description, type, notify, perGift, test, remove);
+			widgets = List.of(gift, command, duration, victims, description, type, notify, perGift, test, remove);
 			updateType();
 			updateButtons();
 		}
 
 		private void updateType() {
-			command.setVisible(!action.type.isEffect());
+			command.setVisible(action.type == ActionType.COMMAND);
 			duration.setVisible(action.type.isEffect());
+			victims.setVisible(action.type == ActionType.NUKE);
 		}
 
 		void updateButtons() {
@@ -278,6 +285,7 @@ public class TikTokLiveScreen extends Screen {
 			gift.setPosition(x, y);
 			command.setPosition(x + 105, y);
 			duration.setPosition(x + 205, y);
+			victims.setPosition(x + 105, y);
 			if (action.type.isEffect()) {
 				graphics.text(font, Component.translatable("tiktoklive.screen.duration"), x + 108, y + 6, COLOR_LABEL);
 			}

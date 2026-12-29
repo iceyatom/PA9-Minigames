@@ -3,7 +3,11 @@
 	"package": "com.iceyatom.pa9minigames.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"GameRendererMixin"
+		"CameraMixin",
+		"DisplayAccessor",
+		"GameRendererMixin",
+		"HudMixin",
+		"ItemDisplayAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

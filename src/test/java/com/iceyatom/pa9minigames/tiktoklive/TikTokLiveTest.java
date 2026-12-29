@@ -133,6 +133,35 @@ class TikTokLiveTest {
 	}
 
 	@Test
+	void nukeNeedsNoCommandAndCarriesItsVictims() {
+		GiftAction action = new GiftAction("Rose", "", true, false);
+		action.type = ActionType.NUKE;
+		action.killEveryone = true;
+		assertFalse(action.type.isEffect());
+		GiftQueue queue = new GiftQueue();
+		queue.add(update("a", "Rose", 1, 1, true), List.of(action));
+		GiftQueue.Run run = queue.poll(0, 0);
+		assertEquals(ActionType.NUKE, run.type());
+		assertTrue(run.killEveryone());
+	}
+
+	@Test
+	void nukeTimelineFallsThenFadesAtEachSwitch() {
+		assertEquals(NukeTimeline.DROP_HEIGHT, NukeTimeline.height(0));
+		assertEquals(0, NukeTimeline.height(NukeTimeline.IMPACT));
+		for (int t = NukeTimeline.CINEMATIC_START; t < NukeTimeline.IMPACT; t++) {
+			assertTrue(NukeTimeline.height(t + 1) < NukeTimeline.height(t));
+		}
+		assertEquals(0, NukeTimeline.blackness(0));
+		assertEquals(1, NukeTimeline.blackness(NukeTimeline.CINEMATIC_START));
+		assertEquals(0, NukeTimeline.blackness(NukeTimeline.IMPACT));
+		assertEquals(1, NukeTimeline.blackness(NukeTimeline.CINEMATIC_END));
+		assertEquals(0, NukeTimeline.blackness(NukeTimeline.KILL));
+		assertFalse(NukeTimeline.isCinematic(NukeTimeline.CINEMATIC_END));
+		assertTrue(NukeTimeline.KILL > NukeTimeline.CINEMATIC_END);
+	}
+
+	@Test
 	void descriptionReachesTheNotification() {
 		GiftAction action = new GiftAction("Rose", "summon creeper", true, true);
 		GiftQueue queue = new GiftQueue();

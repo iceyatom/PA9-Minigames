@@ -75,6 +75,14 @@ public final class SurpriseDrops {
 		return state.settings();
 	}
 
+	/**
+	 * Runs something that destroys many blocks at one moment that must not freeze. Explorer maps that
+	 * would need a new structure search, which can take seconds, drop as empty maps.
+	 */
+	public static void withoutMapSearches(Runnable task) {
+		SpecialItems.withoutMapSearches(task);
+	}
+
 	/** Called after any settings change: push live values to modded clients (PKT-04). */
 	public static void onSettingsChanged(MinecraftServer server) {
 		SurpriseDropsServer.syncAll(server);
