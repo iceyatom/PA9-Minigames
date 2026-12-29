@@ -3,7 +3,7 @@
 	"id": "pa9minigames",
 	"version": "${version}",
 	"name": "PA9 Minigames",
-	"description": "A collection of Minecraft minigames, each with its own settings. Surprise Drops: every drop becomes a random item in a random quantity. Each loot table (blocks, mobs, chests, fishing and more) is assigned one replacement item from the world seed, and every drop multiplies the vanilla amount by a random value in a configurable range. Shuffle re-rolls every assignment at once.",
+	"description": "A collection of Minecraft minigames, each with its own settings. Surprise Drops: every drop becomes a random item in a random quantity. Each loot table (blocks, mobs, chests, fishing and more) is assigned one replacement item from the world seed, and every drop multiplies the vanilla amount by a random value in a configurable range. Shuffle re-rolls every assignment at once. TikTok Live: gifts sent on a TikTok live stream run Minecraft commands, flip and stretch the screen, or drop a nuke in a world you host.",
 	"authors": [
 		"PersonalAtom9"
 	],
@@ -26,7 +26,11 @@
 		]
 	},
 	"mixins": [
-		"pa9minigames.mixins.json"
+		"pa9minigames.mixins.json",
+		{
+			"config": "pa9minigames.client.mixins.json",
+			"environment": "client"
+		}
 	],
 	"depends": {
 		"fabricloader": ">=0.20.0",
