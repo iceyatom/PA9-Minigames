@@ -9,6 +9,8 @@ public final class GiftAction {
 	public String command = "";
 	/** For screen effects: how long one run lasts. */
 	public double effectSeconds = 10;
+	/** Optional text under the on-screen notification, saying what the gift does. */
+	public String description = "";
 	/** Whether the on-screen notification and ding play. */
 	public boolean notify = true;
 	/** true: a combo of 10 runs the action 10 times. false: once, when the combo ends. */

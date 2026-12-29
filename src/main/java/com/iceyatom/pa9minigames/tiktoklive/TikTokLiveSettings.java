@@ -78,6 +78,9 @@ public final class TikTokLiveSettings {
 			if (action.command == null) {
 				action.command = "";
 			}
+			if (action.description == null) {
+				action.description = "";
+			}
 			if (action.type == null) {
 				action.type = ActionType.COMMAND;
 			}

@@ -189,6 +189,8 @@ to LAN.
 
 - **Gift lines** — each line has:
   - the **action** — **Command**, or one of the screen effects below;
+  - an optional **description** — text shown under the notification, so viewers can see what the gift
+    does: "Alex / sent Rose! / to spawn a creeper". Leave it blank to show nothing;
   - **Notify** — ON shows who sent the gift in the middle of the screen and plays a note block bell
     when the action happens;
   - **Per gift** or **Per combo** — for a combo such as Rose x10, **Per gift** does the action 10 times

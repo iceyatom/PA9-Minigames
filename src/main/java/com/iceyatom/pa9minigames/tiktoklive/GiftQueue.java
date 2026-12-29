@@ -11,9 +11,11 @@ public final class GiftQueue {
 	 *
 	 * @param command       the command to run; unused for screen effects
 	 * @param effectSeconds how long a screen effect lasts; unused for commands
+	 * @param description   what the gift does, for the notification; may be empty
 	 * @param announce      false for the repeats of a combo already announced
 	 */
-	public record Run(ActionType type, String command, double effectSeconds, String name, String gift, int count, boolean announce) {
+	public record Run(ActionType type, String command, double effectSeconds, String name, String gift, int count,
+			String description, boolean announce) {
 	}
 
 	private static final class Entry {
@@ -21,6 +23,7 @@ public final class GiftQueue {
 		final ActionType type;
 		final String command;
 		final double effectSeconds;
+		final String description;
 		final boolean notify;
 		GiftTracker.Update update;
 		int remaining;
@@ -31,6 +34,7 @@ public final class GiftQueue {
 			this.type = action.type;
 			this.command = action.command;
 			this.effectSeconds = action.effectSeconds;
+			this.description = action.description.trim();
 			this.notify = action.notify;
 			this.update = update;
 			this.remaining = runs;
@@ -81,7 +85,7 @@ public final class GiftQueue {
 		entry.announced = true;
 		GiftTracker.Update u = entry.update;
 		return new Run(entry.type, GiftText.fillCommand(entry.command, u.handle(), u.gift(), u.total()), entry.effectSeconds,
-				GiftText.displaySafe(u.name()), GiftText.displaySafe(u.gift()), u.total(), notify);
+				GiftText.displaySafe(u.name()), GiftText.displaySafe(u.gift()), u.total(), entry.description, notify);
 	}
 
 	/** Number of actions still to run. */

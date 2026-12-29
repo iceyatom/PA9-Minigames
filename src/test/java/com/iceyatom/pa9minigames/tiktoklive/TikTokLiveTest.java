@@ -133,6 +133,17 @@ class TikTokLiveTest {
 	}
 
 	@Test
+	void descriptionReachesTheNotification() {
+		GiftAction action = new GiftAction("Rose", "summon creeper", true, true);
+		GiftQueue queue = new GiftQueue();
+		queue.add(update("a", "Rose", 1, 1, true), List.of(action));
+		assertEquals("", queue.poll(0, 0).description());
+		action.description = " to spawn a creeper ";
+		queue.add(update("b", "Rose", 1, 1, true), List.of(action));
+		assertEquals("to spawn a creeper", queue.poll(0, 0).description());
+	}
+
+	@Test
 	void effectTimeAddsUpAndEffectsOverlap() {
 		EffectTimers timers = new EffectTimers();
 		timers.add(ActionType.STRETCH, 0.1);
@@ -178,6 +189,7 @@ class TikTokLiveTest {
 		Files.writeString(file, "{\"gifts\": [{\"gift\": \"A\", \"command\": \"say a\"}, {\"gift\": \"B\", \"type\": \"nope\", \"effectSeconds\": -1}]}");
 		loaded = TikTokLiveSettings.load(file);
 		assertEquals(ActionType.COMMAND, loaded.gifts.getFirst().type);
+		assertEquals("", loaded.gifts.getFirst().description);
 		assertEquals(ActionType.COMMAND, loaded.gifts.getLast().type);
 		assertEquals(10, loaded.gifts.getLast().effectSeconds);
 

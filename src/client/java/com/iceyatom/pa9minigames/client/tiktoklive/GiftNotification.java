@@ -8,15 +8,17 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
-/** "Name / sent Rose x5!" above the crosshair for a few seconds, with a note block bell. */
+/** "Name / sent Rose x5! / to spawn a creeper" above the crosshair for a few seconds, with a note block bell. */
 final class GiftNotification {
 	private static final long SHOW_MS = 3_000;
 	private static final long FADE_MS = 500;
 	private static final int COLOR_NAME = 0xFFD54A;
 	private static final int COLOR_GIFT = 0xFFFFFF;
+	private static final int COLOR_DESCRIPTION = 0xFFF0B0;
 
 	private static Component name;
 	private static Component gift;
+	private static Component description;
 	private static long shownAt;
 
 	private GiftNotification() {
@@ -27,6 +29,7 @@ final class GiftNotification {
 		gift = run.count() > 1
 				? Component.translatable("tiktoklive.notification.many", run.gift(), run.count())
 				: Component.translatable("tiktoklive.notification.one", run.gift());
+		description = Component.literal(run.description());
 		shownAt = System.currentTimeMillis();
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL, 1.0F, 0.6F));
 	}
@@ -46,8 +49,9 @@ final class GiftNotification {
 		}
 		int alpha = (int) Math.clamp(255 * left / FADE_MS, 8, 255) << 24;
 		int middle = graphics.guiHeight() / 2;
-		line(graphics, name, middle - 48, 2.0F, alpha | COLOR_NAME);
-		line(graphics, gift, middle - 26, 1.25F, alpha | COLOR_GIFT);
+		line(graphics, name, middle - 62, 2.0F, alpha | COLOR_NAME);
+		line(graphics, gift, middle - 40, 1.25F, alpha | COLOR_GIFT);
+		line(graphics, description, middle - 24, 1.0F, alpha | COLOR_DESCRIPTION);
 	}
 
 	/** Centered text, scaled down if it would not fit the screen. */
