@@ -16,6 +16,14 @@ repositories {
 		name = 'Terraformers'
 		url = 'https://maven.terraformersmc.com/releases/'
 	}
+	// TikTokLiveJava and its dependency injector (TikTok Live)
+	maven {
+		name = 'JitPack'
+		url = 'https://jitpack.io'
+		content {
+			includeGroupAndSubgroups 'com.github.jwdeveloper'
+		}
+	}
 }
 
 loom {
@@ -39,6 +47,23 @@ dependencies {
 		transitive = false
 	}
 
+	// TikTok Live, bundled in the jar. Listed one by one because include() doesn't follow dependencies,
+	// and because Minecraft already has gson and slf4j (a second slf4j backend would break its logging).
+	[
+			"com.github.jwdeveloper.TikTok-Live-Java:Client:${project.tiktok_live_java_version}",
+			"com.github.jwdeveloper.TikTok-Live-Java:API:${project.tiktok_live_java_version}",
+			"com.github.jwdeveloper.DepenDance:DepenDance-Full:0.0.18-Release",
+			"com.github.jwdeveloper.DepenDance:Injector:0.0.18-Release",
+			"com.github.jwdeveloper.DepenDance:Decorator:0.0.18-Release",
+			"com.google.protobuf:protobuf-java:4.26.1",
+			"org.java-websocket:Java-WebSocket:1.5.5"
+	].each { library ->
+		clientImplementation(library) {
+			transitive = false
+		}
+		include(library)
+	}
+
 	// Unit tests for the pure-Java SurpriseDropsHelper (NFR-13).
 	testImplementation platform("org.junit:junit-bom:5.11.4")
 	testImplementation "org.junit.jupiter:junit-jupiter"
@@ -47,6 +72,8 @@ dependencies {
 
 test {
 	useJUnitPlatform()
+	// Minecraft's logger writes a logs folder in the working directory.
+	workingDir = temporaryDir
 }
 
 processResources {

@@ -7,6 +7,7 @@ change its settings.
 | Minigame | What it does |
 |---|---|
 | [Surprise Drops](#surprise-drops) | Every item drop becomes a randomly assigned item in a random quantity. |
+| [TikTok Live](#tiktok-live) | Gifts sent on a TikTok live stream run Minecraft commands in your world. |
 
 ## Requirements
 
@@ -28,10 +29,11 @@ change its settings.
 4. (Optional) add Mod Menu.
 5. Launch the `fabric-loader-26.4` profile.
 
-All minigame logic runs on the server (including the built-in server in single-player). On a
+Surprise Drops runs on the server (including the built-in server in single-player). On a
 dedicated server the mod **must be installed on the server**; it is optional on clients, which only
 need it to open the settings screens. Players without the mod can still join and see the
-replaced drops normally.
+replaced drops normally. TikTok Live is the opposite: it runs in the client of the player who hosts
+the world, and does nothing on a dedicated server.
 
 ## Use
 
@@ -171,6 +173,48 @@ the screen. Edit it and run `/surprisedrops reload` to apply changes.
 | `open_config_keybind` | `"unbound"` | Default key for the config screen, e.g. `"key.keyboard.o"`. Also rebindable in Controls. |
 | `debug_logging` | `false` | Write each replacement (table, item, multiplier, stack count) to the log. Development use only. |
 
+## TikTok Live
+
+Connect to anyone's TikTok live stream and give each gift a Minecraft command. It works in worlds you
+host: single-player, or opened to LAN.
+
+1. In a world, open **PA9 Minigames → TikTok Live**.
+2. Type a TikTok username (`name`, `@name` or a profile link) and click **Connect**. The stream must
+   be live. You don't need a TikTok account or key.
+3. Click **Add Gift**, then type the gift's name as TikTok shows it (`Rose`) and a command
+   (`/summon zombie`). Capital letters in the gift name don't matter.
+4. Click **Test** to try a line without a real gift, then go back to the game.
+
+- **Gift lines** — each line has:
+  - **Notify** — ON shows who sent the gift in the middle of the screen and plays a note block bell
+    when the command runs;
+  - **Run** — for a combo such as Rose x10, **Per gift** runs the command 10 times and **Per combo**
+    runs it once, when the combo ends;
+  - **Test** and **Remove**.
+
+  Two lines can use the same gift; both run. Gifts that aren't in the list do nothing. **Last gift**
+  shows the latest gift on the stream, which helps with finding a gift's exact name.
+- **Commands** — run as you, where you are standing, with operator permission even if cheats are off.
+  You can use `{user}` (the sender's username), `{gift}` (the gift's name) and `{count}` (gifts in the
+  combo; for a **Per gift** line, how many so far). Symbols that mean something in commands are
+  removed from names, so a viewer can't change what your command does.
+- **Queue and cooldown** — commands run one at a time in the order the gifts arrived, with the
+  cooldown (0 to 3600 seconds) between them. The queue waits while the game is paused. **Clear Queue**
+  throws away everything that is waiting. The notification appears when the command runs, so it can lag
+  behind the gift when the queue is long.
+- **Connection messages** — chat tells you when the mod is connecting, connected, or couldn't connect
+  (unknown user, not live, too many connections), and when the stream ends. If the connection drops, it
+  tries again up to five times, waiting 5 to 60 seconds. Gifts sent while it is disconnected are
+  missed. Leaving the world disconnects and clears the queue.
+- **Settings** — the username, cooldown and gift lines are shared by every world and saved in
+  `config/pa9-tiktok-live.json` when you close the screen.
+
+TikTok has no official way to read gifts. The mod uses the unofficial
+[TikTokLiveJava](https://github.com/jwdeveloper/TikTokLiveJava) library, which gets permission to
+connect from a third-party server (Euler Stream) with a limit per internet address. It can stop working
+when TikTok changes something, until the library is updated (`tiktok_live_java_version` in
+`gradle.properties`).
+
 ## Build from source
 
 ```bash
@@ -182,7 +226,10 @@ gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build declares
 no `mappings` dependency. Unit tests for the assignment, multiplier and stack-splitting logic
-(`SurpriseDropsHelper`) run as part of `build`.
+(`SurpriseDropsHelper`), and for TikTok Live's combos, queue, names and settings, run as part of
+`build`.
+
+The jar bundles TikTokLiveJava, DepenDance and Java-WebSocket (MIT) and Protocol Buffers (BSD-3-Clause).
 
 ### Add a minigame
 

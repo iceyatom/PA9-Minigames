@@ -1,0 +1,154 @@
+package com.iceyatom.pa9minigames.tiktoklive;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TikTokLiveTest {
+	private static GiftTracker.Message rose(int total, boolean finished) {
+		return new GiftTracker.Message("combo1", "some.user", "Some User", "Rose", total, finished);
+	}
+
+	private static GiftTracker.Update update(String key, String gift, int total, int added, boolean finished) {
+		return new GiftTracker.Update(key, "some.user", "Some User", gift, total, added, finished);
+	}
+
+	@Test
+	void usernames() {
+		assertEquals("some.user", GiftText.parseUsername(" @some.user "));
+		assertEquals("some_user1", GiftText.parseUsername("some_user1"));
+		assertEquals("abc", GiftText.parseUsername("https://www.tiktok.com/@abc/live?x=1"));
+		assertNull(GiftText.parseUsername(""));
+		assertNull(GiftText.parseUsername("two words"));
+	}
+
+	@Test
+	void cooldownText() {
+		assertEquals(0.5, GiftText.parseCooldown("0.5"));
+		assertEquals(0.5, GiftText.parseCooldown("0,5"));
+		assertEquals(0.0, GiftText.parseCooldown("0"));
+		assertNull(GiftText.parseCooldown("-1"));
+		assertNull(GiftText.parseCooldown("3601"));
+		assertNull(GiftText.parseCooldown("NaN"));
+		assertNull(GiftText.parseCooldown(""));
+	}
+
+	@Test
+	void placeholdersCannotInjectCommandSyntax() {
+		assertEquals("say some.user sent Rose x3", GiftText.fillCommand("/say {user} sent {gift} x{count}", "some.user", "Rose", 3));
+		assertEquals("kill a", GiftText.fillCommand("kill {user}", "@a", "Rose", 1));
+		assertEquals("say atypecow", GiftText.fillCommand("say {user}", "\"}]@a[type=cow]\n", "Rose", 1).replace(" ", " "));
+		assertEquals("say someone", GiftText.fillCommand("say {user}", "@@", "Rose", 1));
+	}
+
+	@Test
+	void displayNamesAreCleaned() {
+		assertEquals("Red", GiftText.displaySafe("§cRed\n"));
+		assertEquals(35, GiftText.displaySafe("x".repeat(100)).length());
+	}
+
+	@Test
+	void comboReportsOnlyNewGiftsAndFinishesOnce() {
+		GiftTracker tracker = new GiftTracker();
+		assertEquals(1, tracker.accept(rose(1, false), 0).added());
+		assertNull(tracker.accept(rose(1, false), 10));
+		assertEquals(4, tracker.accept(rose(5, false), 20).added());
+		GiftTracker.Update end = tracker.accept(rose(5, true), 30);
+		assertEquals(0, end.added());
+		assertTrue(end.finished());
+		assertNull(tracker.accept(rose(5, true), 40));
+		assertTrue(tracker.expire(50_000).isEmpty());
+	}
+
+	@Test
+	void comboWithoutFinishingMessageTimesOut() {
+		GiftTracker tracker = new GiftTracker();
+		tracker.accept(rose(3, false), 0);
+		assertTrue(tracker.expire(GiftTracker.IDLE_MS - 1).isEmpty());
+		List<GiftTracker.Update> done = tracker.expire(GiftTracker.IDLE_MS);
+		assertEquals(1, done.size());
+		assertTrue(done.getFirst().finished());
+		assertEquals(3, done.getFirst().total());
+		// More gifts after the timeout still count, but the combo doesn't finish twice.
+		GiftTracker.Update late = tracker.accept(rose(4, true), GiftTracker.IDLE_MS + 1);
+		assertEquals(1, late.added());
+		assertFalse(late.finished());
+	}
+
+	@Test
+	void perGiftRunsOncePerGiftAndAnnouncesOnce() {
+		GiftQueue queue = new GiftQueue();
+		List<GiftAction> actions = List.of(new GiftAction(" rose ", "/say {count}", true, true));
+		assertTrue(queue.add(update("a", "Rose", 2, 2, false), actions));
+		assertTrue(queue.add(update("a", "Rose", 3, 1, true), actions));
+		assertEquals(3, queue.size());
+		GiftQueue.Run first = queue.poll(0, 0);
+		assertEquals("say 3", first.command());
+		assertTrue(first.announce());
+		assertFalse(queue.poll(0, 0).announce());
+		assertNotNull(queue.poll(0, 0));
+		assertNull(queue.poll(0, 0));
+	}
+
+	@Test
+	void perComboRunsOnceAtTheEnd() {
+		GiftQueue queue = new GiftQueue();
+		List<GiftAction> actions = List.of(new GiftAction("Rose", "say {count}", false, false));
+		queue.add(update("a", "Rose", 9, 9, false), actions);
+		assertEquals(0, queue.size());
+		queue.add(update("a", "Rose", 10, 1, true), actions);
+		assertEquals(1, queue.size());
+		GiftQueue.Run run = queue.poll(0, 0);
+		assertEquals("say 10", run.command());
+		assertFalse(run.announce());
+	}
+
+	@Test
+	void cooldownSpacesCommandsInOrder() {
+		GiftQueue queue = new GiftQueue();
+		List<GiftAction> actions = List.of(new GiftAction("Rose", "say rose", true, true), new GiftAction("GG", "say gg", true, true));
+		queue.add(update("a", "Rose", 1, 1, true), actions);
+		queue.add(update("b", "GG", 1, 1, true), actions);
+		assertEquals("say rose", queue.poll(1000, 500).command());
+		assertNull(queue.poll(1499, 500));
+		assertEquals("say gg", queue.poll(1500, 500).command());
+	}
+
+	@Test
+	void unlistedAndIncompleteLinesAreIgnored() {
+		GiftQueue queue = new GiftQueue();
+		assertFalse(queue.add(update("a", "Rose", 1, 1, true), List.of(new GiftAction("GG", "say hi", true, true),
+				new GiftAction("Rose", " / ", true, true))));
+		assertEquals(0, queue.size());
+	}
+
+	@Test
+	void settingsRoundTripAndBadFiles(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("config").resolve(TikTokLiveSettings.FILE_NAME);
+		TikTokLiveSettings settings = TikTokLiveSettings.load(file);
+		settings.username = "abc";
+		settings.cooldownSeconds = 2.5;
+		settings.gifts.add(new GiftAction("Rose", "say \"hi\" <b>", false, false));
+		settings.save(file);
+		TikTokLiveSettings loaded = TikTokLiveSettings.load(file);
+		assertEquals("abc", loaded.username);
+		assertEquals(2500, loaded.cooldownMs());
+		assertEquals("say \"hi\" <b>", loaded.gifts.getFirst().command);
+		assertFalse(loaded.gifts.getFirst().notify);
+
+		Files.writeString(file, "{\"cooldownSeconds\": -4, \"gifts\": [null, {\"gift\": \"GG\"}]}");
+		loaded = TikTokLiveSettings.load(file);
+		assertEquals(1, loaded.cooldownSeconds);
+		assertEquals(1, loaded.gifts.size());
+		assertTrue(loaded.gifts.getFirst().notify);
+
+		Files.writeString(file, "{not json");
+		assertTrue(TikTokLiveSettings.load(file).gifts.isEmpty());
+		assertTrue(Files.exists(file.resolveSibling(TikTokLiveSettings.FILE_NAME + ".broken")));
+	}
+}
