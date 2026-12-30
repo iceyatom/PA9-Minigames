@@ -1,6 +1,7 @@
 package com.iceyatom.pa9minigames.client;
 
 import com.iceyatom.pa9minigames.PA9Minigames;
+import com.iceyatom.pa9minigames.client.randominventory.RandomInventoryClient;
 import com.iceyatom.pa9minigames.client.surprisedrops.SurpriseDropsClient;
 import com.iceyatom.pa9minigames.client.tiktoklive.TikTokLiveController;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,6 +19,7 @@ public class PA9MinigamesClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(PA9Minigames.MOD_ID, "main"));
 		SurpriseDropsClient.init(keys);
+		RandomInventoryClient.init();
 		TikTokLiveController.init();
 
 		// Uses Fabric's screen event instead of a PauseScreen mixin; the button is added after the

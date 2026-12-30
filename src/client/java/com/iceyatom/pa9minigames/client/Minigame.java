@@ -1,9 +1,12 @@
 package com.iceyatom.pa9minigames.client;
 
+import com.iceyatom.pa9minigames.client.randominventory.RandomInventoryClient;
+import com.iceyatom.pa9minigames.client.randominventory.RandomInventoryScreen;
 import com.iceyatom.pa9minigames.client.surprisedrops.ClientState;
 import com.iceyatom.pa9minigames.client.surprisedrops.SurpriseDropsConfigScreen;
 import com.iceyatom.pa9minigames.client.tiktoklive.TikTokLiveController;
 import com.iceyatom.pa9minigames.client.tiktoklive.TikTokLiveScreen;
+import com.iceyatom.pa9minigames.randominventory.RandomInventory;
 import com.iceyatom.pa9minigames.surprisedrops.DropSettings;
 import com.iceyatom.pa9minigames.surprisedrops.SurpriseDrops;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,6 +32,7 @@ public record Minigame(String id, Item icon, Supplier<Boolean> enabled, UnaryOpe
 	/** Every available minigame, in the order the list shows them. */
 	public static final List<Minigame> ALL = List.of(
 			new Minigame(SurpriseDrops.ID, Items.CHEST, Minigame::surpriseDropsEnabled, SurpriseDropsConfigScreen::new),
+			new Minigame(RandomInventory.ID, Items.ENDER_CHEST, RandomInventoryClient::enabled, RandomInventoryScreen::new),
 			new Minigame(TikTokLiveController.ID, Items.NOTE_BLOCK, TikTokLiveController::enabled, TikTokLiveScreen::new)
 	);
 

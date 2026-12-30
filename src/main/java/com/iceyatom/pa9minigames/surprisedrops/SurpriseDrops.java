@@ -76,7 +76,7 @@ public final class SurpriseDrops {
 	}
 
 	/**
-	 * Runs something that destroys many blocks at one moment that must not freeze. Explorer maps that
+	 * Runs something that makes many items at one moment that must not freeze. Explorer maps that
 	 * would need a new structure search, which can take seconds, drop as empty maps.
 	 */
 	public static void withoutMapSearches(Runnable task) {

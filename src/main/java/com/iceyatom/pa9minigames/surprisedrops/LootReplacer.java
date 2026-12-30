@@ -102,6 +102,18 @@ public final class LootReplacer {
 		return survivalItemsOnly ? survivalPool : fullPool;
 	}
 
+	/**
+	 * One random item from the pool, with the data it needs to work (see {@link SpecialItems}). Used by
+	 * Random Inventory. Empty if every item is excluded.
+	 */
+	public static ItemStack randomItem(boolean survivalItemsOnly, LootContext context) {
+		List<String> pool = pool(survivalItemsOnly);
+		if (pool.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		return SpecialItems.prepare(poolItems.get(pool.get(context.getRandom().nextInt(pool.size()))), context);
+	}
+
 	/** Called at server start: a new session clears the failure state (NFR-04). */
 	public static void resetSession() {
 		consecutiveFailures.set(0);

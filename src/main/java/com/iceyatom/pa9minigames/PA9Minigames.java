@@ -1,5 +1,6 @@
 package com.iceyatom.pa9minigames;
 
+import com.iceyatom.pa9minigames.randominventory.RandomInventory;
 import com.iceyatom.pa9minigames.surprisedrops.SurpriseDrops;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
@@ -14,6 +15,7 @@ public class PA9Minigames implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		SurpriseDrops.init();
+		RandomInventory.init();
 		LOGGER.info("{} initialised", NAME);
 	}
 }

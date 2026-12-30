@@ -89,6 +89,11 @@ public final class TikTokLiveController {
 		}
 	}
 
+	/** Whether a gift message is on screen, so that other text can keep out of its way. */
+	public static boolean isGiftMessageVisible() {
+		return GiftNotification.isVisible();
+	}
+
 	/** The latest gift on the stream, listed or not, or null. Helps with finding a gift's exact name. */
 	static Component lastGift() {
 		return lastGift;

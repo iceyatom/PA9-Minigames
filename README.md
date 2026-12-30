@@ -7,6 +7,7 @@ change its settings.
 | Minigame | What it does |
 |---|---|
 | [Surprise Drops](#surprise-drops) | Every item drop becomes a randomly assigned item in a random quantity. |
+| [Random Inventory](#random-inventory) | At a set interval, every player's inventory is overwritten with random items in random amounts. |
 | [TikTok Live](#tiktok-live) | Gifts sent on a TikTok live stream run Minecraft commands, flip and stretch your screen, or drop a nuke on you. |
 
 ## Requirements
@@ -29,7 +30,7 @@ change its settings.
 4. (Optional) add Mod Menu.
 5. Launch the `fabric-loader-26.4` profile.
 
-Surprise Drops runs on the server (including the built-in server in single-player). On a
+Surprise Drops and Random Inventory run on the server (including the built-in server in single-player). On a
 dedicated server the mod **must be installed on the server**; it is optional on clients, which only
 need it to open the settings screens. Players without the mod can still join and see the
 replaced drops normally. TikTok Live is the opposite: it runs in the client of the player who hosts
@@ -175,6 +176,35 @@ the screen. Edit it and run `/surprisedrops reload` to apply changes.
 | `open_config_keybind` | `"unbound"` | Default key for the config screen, e.g. `"key.keyboard.o"`. Also rebindable in Controls. |
 | `debug_logging` | `false` | Write each replacement (table, item, multiplier, stack count) to the log. Development use only. |
 
+## Random Inventory
+
+Every time the interval runs out, the hotbar and the 27 main inventory slots of every affected player
+are overwritten with random items in random amounts. **Whatever was in those slots is destroyed.** Armor
+and offhand slots are never touched, and neither are chests.
+
+It starts **OFF** in every world. Click **Random Inventory** in the PA9 Minigames list to change:
+
+| Setting | Default | Description |
+|---|---|---|
+| Random Inventory | OFF | Turns the minigame on or off. |
+| Interval (sec) | 60 | Seconds between two fills, from 10 to 3600. |
+| Min amount / Max amount | 1 / 64 | Range for the random amount in each slot, from 1 to 64. Items keep their normal stack limit, so there are never more than 16 ender pearls or 1 sword in a slot. |
+| Affected game modes | all ON | Whether players in Survival, Creative and Adventure are filled. Spectators never are. |
+| Survival items only | ON | Only choose items a survival player can obtain, as in Surprise Drops. |
+
+- **Timer** — the first fill comes one full interval after you turn the minigame on, change the
+  interval or load the world. The timer stops while the game is paused or nobody is online. All players
+  share it, but each gets different items.
+- **Countdown** — for the last 5 seconds, affected players see "Random Inventory in 5, 4, 3..." above the
+  crosshair, with a tick each second. It moves up while a TikTok Live gift message is showing. Players without the mod see it as a normal title.
+- **Items** — `excluded_items` in `config/surprisedrops.toml` applies here too. Potions, enchanted books
+  and similar items work as they do in [Surprise Drops](#surprise-drops), but explorer maps are usually
+  Empty Maps, because searching for a structure would freeze the game.
+- Random items count as picked up, so fills unlock recipes and can earn advancements.
+- A player who is dead at the moment of a fill is skipped until the next one.
+- Each world saves its own settings. Only operators (permission level 2) or the single-player host can
+  change them.
+
 ## TikTok Live
 
 Connect to anyone's TikTok live stream and choose what each gift does: run a Minecraft command, mirror,
@@ -249,7 +279,7 @@ gradlew.bat build    # Windows (./gradlew build on macOS/Linux)
 
 Minecraft 26.x ships unobfuscated, so the code uses official Mojang names and the build declares
 no `mappings` dependency. Unit tests for the assignment, multiplier and stack-splitting logic
-(`SurpriseDropsHelper`), and for TikTok Live's combos, queue, effect timers, nuke timing, names and settings, run as part of
+(`SurpriseDropsHelper`), for Random Inventory's timer and settings, and for TikTok Live's combos, queue, effect timers, nuke timing, names and settings, run as part of
 `build`.
 
 The jar bundles TikTokLiveJava, DepenDance and Java-WebSocket (MIT) and Protocol Buffers (BSD-3-Clause).

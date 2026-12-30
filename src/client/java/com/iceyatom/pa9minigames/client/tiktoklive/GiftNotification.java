@@ -1,8 +1,8 @@
 package com.iceyatom.pa9minigames.client.tiktoklive;
 
+import com.iceyatom.pa9minigames.client.HudText;
 import com.iceyatom.pa9minigames.tiktoklive.GiftQueue;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -38,6 +38,10 @@ final class GiftNotification {
 		name = null;
 	}
 
+	static boolean isVisible() {
+		return name != null && System.currentTimeMillis() - shownAt < SHOW_MS;
+	}
+
 	/** Above the crosshair. */
 	static void extract(GuiGraphicsExtractor graphics) {
 		extract(graphics, graphics.guiHeight() / 2);
@@ -53,20 +57,9 @@ final class GiftNotification {
 			name = null;
 			return;
 		}
-		int alpha = (int) Math.clamp(255 * left / FADE_MS, 8, 255) << 24;
-		line(graphics, name, base - 62, 2.0F, alpha | COLOR_NAME);
-		line(graphics, gift, base - 40, 1.25F, alpha | COLOR_GIFT);
-		line(graphics, description, base - 24, 1.0F, alpha | COLOR_DESCRIPTION);
-	}
-
-	/** Centered text, scaled down if it would not fit the screen. */
-	private static void line(GuiGraphicsExtractor graphics, Component text, int y, float scale, int color) {
-		Font font = Minecraft.getInstance().font;
-		float fitted = Math.min(scale, (graphics.guiWidth() - 20) / (float) Math.max(1, font.width(text)));
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(graphics.guiWidth() / 2.0F, y);
-		graphics.pose().scale(fitted, fitted);
-		graphics.centeredText(font, text, 0, 0, color);
-		graphics.pose().popMatrix();
+		int alpha = HudText.fade(left, FADE_MS);
+		HudText.centered(graphics, name, base - 62, 2.0F, alpha | COLOR_NAME);
+		HudText.centered(graphics, gift, base - 40, 1.25F, alpha | COLOR_GIFT);
+		HudText.centered(graphics, description, base - 24, 1.0F, alpha | COLOR_DESCRIPTION);
 	}
 }
